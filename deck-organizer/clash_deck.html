@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clash Royale Deck Organizer</title>
+  <style>
+    :root {
+      /* Change this one value to resize every deck slot. */
+      --slot-width: 180px;
+      --grid-gap: 1rem;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 2rem;
+      background: #fafafa;
+      color: #222;
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+    }
+
+    section {
+      width: fit-content;
+      margin: 0 auto 2rem;
+      padding: 1.5rem;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, var(--slot-width));
+      gap: var(--grid-gap);
+    }
+
+    @media (max-width: 700px) {
+      .grid {
+        grid-template-columns: repeat(2, var(--slot-width));
+      }
+    }
+
+    @media (max-width: 550px) {
+      body {
+        padding: 1rem;
+      }
+
+      section {
+        padding: 1rem;
+      }
+
+      .grid {
+        grid-template-columns: var(--slot-width);
+      }
+    }
+
+    .slot {
+      --rarity: #ddd;
+      --slot-border: #ddd;
+      --slot-background: #fff;
+      border: 2px solid var(--slot-border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      text-align: center;
+      background: var(--slot-background);
+      box-sizing: border-box;
+    }
+
+    .card-img {
+      width: 100%;
+      aspect-ratio: 5 / 6;
+      object-fit: contain;
+      display: none;
+      margin-bottom: 0.5rem;
+      box-sizing: border-box;
+    }
+
+    .placeholder {
+      width: 100%;
+      aspect-ratio: 5 / 6;
+      border-radius: 6px;
+      border: 1px dashed #ccc;
+      background: #f7f7f7;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      font-size: 0.75rem;
+      box-sizing: border-box;
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.25rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font: 0.75rem;
+      background: #fff;
+    }
+
+    .info {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: 0.375rem;
+      margin-top: 0.5rem;
+      min-height: 1.25em;
+      font-size: 0.875rem;
+    }
+
+    .elixir {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 600;
+      color: #8a2be2;
+      white-space: nowrap;
+    }
+
+    .elixir::before {
+      content: "";
+      width: 1rem;
+      height: 1rem;
+      flex: 0 0 1rem;
+      background: url("Elixir.svg") center / contain no-repeat;
+    }
+
+    .elixir:empty::before {
+      display: none;
+    }
+
+    .rarity {
+      font-weight: 600;
+      color: var(--rarity);
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+
+    .row {
+      margin-top: 0.5rem;
+      text-align: left;
+      font-size: 0.875rem;
+      color: #555;
+    }
+
+    .row>label {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .stars {
+      display: none;
+    }
+
+    /* shown once a card is selected */
+    .stars.show {
+      display: block;
+    }
+
+    .star-options,
+    .special-options {
+      display: flex;
+      gap: 0.625rem;
+      flex-wrap: wrap;
+    }
+
+    .star-options label,
+    .special-options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .star-options input,
+    .special-options input {
+      margin: 0;
+    }
+
+    .special {
+      display: none;
+    }
+
+    .special.show {
+      display: block;
+    }
+
+    .organizer-layout {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+
+    .deck-panel {
+      min-width: 0;
+    }
+
+    .checks-panel {
+      flex: 0 0 220px;
+      padding: 1rem;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      background: #f7f7f7;
+      box-sizing: border-box;
+    }
+
+    .checks-panel h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1rem;
+    }
+
+    .check-option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .check-option input {
+      margin: 0;
+    }
+
+    .organize-actions {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.625rem;
+    }
+
+    .organize-actions button {
+      width: 8rem;
+      padding: 0.625rem 1.25rem;
+      border: 0;
+      border-radius: 6px;
+      background: #4f46e5;
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .organize-actions button:hover {
+      background: #4338ca;
+    }
+
+    .organize-actions button:focus-visible {
+      outline: 3px solid rgba(79, 70, 229, 0.3);
+      outline-offset: 2px;
+    }
+
+    .copy-status {
+      flex-basis: 100%;
+      min-height: 1.25em;
+      color: #555;
+      font-size: 0.75rem;
+      text-align: center;
+    }
+
+    .results {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 6px;
+      background: #f7f7f7;
+      color: #222;
+      font-size: 0.75rem;
+      line-height: 1.5;
+    }
+
+    .results:empty {
+      display: none;
+    }
+
+    .results-heading {
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    .result-list {
+      display: grid;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .result-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    .result-order {
+      flex: 1;
+      min-width: 0;
+      font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .view-result {
+      flex: 0 0 auto;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #4f46e5;
+      border-radius: 6px;
+      background: #fff;
+      color: #4338ca;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .view-result:hover {
+      background: #eef2ff;
+    }
+
+    .results-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .results-pagination button {
+      padding: 0.375rem 0.75rem;
+      border: 1px solid #4f46e5;
+      border-radius: 6px;
+      background: #fff;
+      color: #4338ca;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .results-pagination button:hover:not(:disabled) {
+      background: #eef2ff;
+    }
+
+    .results-pagination button:disabled {
+      border-color: #bbb;
+      color: #999;
+      cursor: default;
+    }
+
+    @media (max-width: 1100px) {
+      .organizer-layout {
+        flex-direction: column;
+      }
+
+      .checks-panel {
+        width: 100%;
+        flex-basis: auto;
+      }
+    }
+
+    .summary {
+      text-align: center;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Clash Royale Deck Organizer</h1>
+
+  <section>
+    <div class="organizer-layout">
+      <div class="deck-panel">
+        <div class="grid" id="grid"></div>
+        <div class="summary">Average elixir: <strong id="avg">–</strong></div>
+        <div class="organize-actions">
+          <button type="button" id="organize">Organize</button>
+          <button type="button" id="copy-deck">Copy Deck</button>
+          <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+        </div>
+        <div class="results" id="results" aria-live="polite"></div>
+      </div>
+
+      <aside class="checks-panel" aria-labelledby="checks-heading">
+        <h2 id="checks-heading">Features to check</h2>
+        <label class="check-option"><input type="checkbox" data-check="elixir" checked> Elixir</label>
+        <label class="check-option"><input type="checkbox" data-check="rarity" checked> Rarity</label>
+        <label class="check-option"><input type="checkbox" data-check="compareRareChampion"> Compare Rares/Champions</label>
+        <label class="check-option"><input type="checkbox" data-check="compareEvoEpic"> Compare Evos/Epics</label>
+        <label class="check-option"><input type="checkbox" data-check="compareHeroRare"> Compare Heroes/Rares</label>
+        <label class="check-option"><input type="checkbox" data-check="evoHeroAvailability"> Evo/Hero Availability</label>
+        <label class="check-option"><input type="checkbox" data-check="starLevel" checked> Maximum star level</label>
+        <label class="check-option"><input type="checkbox" data-check="currStarLevel"> Current star level</label>
+        <label class="check-option"><input type="checkbox" data-check="level" checked> Current level</label>
+        <label class="check-option"><input type="checkbox" data-check="femaleCaptain"> Female captain</label>
+      </aside>
+    </div>
+  </section>
+
+  <div align="center">
+    <p>
+      <a href="https://cjxthecoder.github.io">cjxthecoder</a> | <a href="https://github.com/cjxthecoder">GitHub</a> | <a href="https://www.linkedin.com/in/daniel-cheng-71b475279">LinkedIn</a>
+      <br>
+      <a All card assets belongs to Supercell.</a>
+    </p>
+  </div>
+
+  <script>
+    // ====== EASY SETTINGS ======
+    const IMAGE_FOLDER = "images/";
+    const IMAGE_EXT = ".png";
+    const RESULTS_PER_PAGE = 10;
+    const MAX_STORED_RESULTS = 100;
+    const DEFAULT_DECK = [
+      "princess-ev1", "goblins-hero", "mighty-miner", "the-log",
+      "goblin-barrel", "rocket", "bomb-tower", "goblin-curse"
+    ].join(",");
+
+    const RARITY_COLORS = {
+      common: "#808080", rare: "#fa6300", epic: "#c800fa",
+      legendary: "#95f76e", champion: "#fed700"
+    };
+
+    const RARITY_MIN_LEVELS = {
+      common: 1, rare: 3, epic: 6, legendary: 9, champion: 11
+    };
+
+    // Each group is [diagonal neighbor, first adjacent neighbor, second adjacent neighbor].
+    const CHECK_MAP = new Map([
+      [0, [[5, 1, 4]]],
+      [1, [[4, 0, 5], [6, 2, 5]]],
+      [2, [[5, 1, 6], [7, 3, 6]]],
+      [3, [[6, 2, 7]]]
+    ]);
+
+    // Zero-based versions of UI slots 1/3 for Evo and 2/3 for Hero.
+    const EVO_SLOTS = new Set([0, 2]);
+    const HERO_SLOTS = new Set([1, 2]);
+
+    const card = (name, elixir, rarity, starlevel, extras = {}) =>
+      ({ name, elixir, rarity, starlevel, evo: false, hero: false, ...extras });
+
+    const CARDS = [
+      // ---- Troops ----
+      card("Archer Queen", 5, "champion", 0, {hero: true, singlegirl: true}), card("Archers", 3, "common", 2, {evo: true, singlegirl: true}), card("Baby Dragon", 4, "epic", 2, {evo: true}),
+      card("Balloon", 5, "epic", 3, {hero: true}), card("Bandit", 3, "legendary", 1, {singlegirl: true}), card("Barbarians", 5, "common", 2, {evo: true}),
+      card("Bats", 2, "common", 2, {evo: true}), card("Battle Healer", 4, "rare", 1, {singlegirl: true}), card("Battle Ram", 4, "rare", 2, {evo: true}),
+      card("Berserker", 2, "common", 1, {hero: true, singlegirl: true}), card("Bomber", 2, "common", 2, {evo: true}),
+      card("Boss Bandit", 6, "champion", 0, {hero: true, singlegirl: true}), card("Bowler", 5, "epic", 2, {hero: true}), card("Cannon Cart", 5, "epic", 3),
+      card("Dark Prince", 4, "epic", 1, {hero: true}), card("Dart Goblin", 3, "rare", 2, {evo: true}), card("Electro Dragon", 5, "epic", 1, {evo: true}),
+      card("Electro Giant", 7, "epic", 1, {evo: true}), card("Electro Spirit", 1, "common", 1), card("Electro Wizard", 4, "legendary", 1, {hero: true}),
+      card("Elite Barbarians", 6, "common", 2, {evo: true}), card("Elixir Golem", 3, "rare", 1), card("Executioner", 5, "epic", 2, {evo: true}),
+      card("Fire Spirit", 1, "common", 1), card("Firecracker", 3, "common", 1, {evo: true, singlegirl: true}), card("Fisherman", 3, "legendary", 1),
+      card("Flying Machine", 4, "rare", 1), card("Furnace", 4, "rare", 1, {evo: true}), card("Giant", 5, "rare", 2, {evo: true, hero: true}), card("Giant Skeleton", 6, "epic", 3),
+      card("Goblin Demolisher", 4, "rare", 1), card("Goblin Gang", 3, "common", 3), card("Goblin Giant", 6, "epic", 3, {evo: true}),
+      card("Goblin Machine", 5, "legendary", 1), card("Goblins", 2, "common", 3, {hero: true}), card("Goblinstein", 5, "champion", 0, {hero: true}),
+      card("Golden Knight", 4, "champion", 0, {hero: true}), card("Golem", 8, "epic", 2), card("Guards", 3, "epic", 2), card("Heal Spirit", 1, "rare", 1),
+      card("Hog Rider", 4, "rare", 3), card("Hunter", 4, "epic", 3, {evo: true}), card("Ice Golem", 2, "rare", 1, {hero: true}),
+      card("Ice Spirit", 1, "common", 1, {evo: true}), card("Ice Wizard", 3, "legendary", 1, {hero: true}), card("Inferno Dragon", 4, "legendary", 3, {evo: true}),
+      card("Knight", 3, "common", 3, {evo: true, hero: true}), card("Lava Hound", 7, "legendary", 2), card("Little Prince", 3, "champion", 0, {hero: true}),
+      card("Lumberjack", 4, "legendary", 1, {evo: true}), card("Magic Archer", 4, "legendary", 3, {hero: true}), card("Mega Knight", 7, "legendary", 2, {evo: true}),
+      card("Mega Minion", 3, "rare", 2, {hero: true}), card("Mighty Miner", 4, "champion", 0, {hero: true}), card("Mini P.E.K.K.A", 4, "rare", 2, {hero: true}),
+      card("Miner", 3, "legendary", 2), card("Minion Giant", 4, "rare", 1), card("Minion Horde", 5, "common", 3, {evo: true}), card("Minions", 3, "common", 3),
+      card("Monk", 5, "champion", 0, {hero: true}), card("Mother Witch", 4, "legendary", 3, {singlegirl: true}), card("Musketeer", 4, "rare", 2, {evo: true, hero: true, singlegirl: true}),
+      card("Night Witch", 4, "legendary", 2, {singlegirl: true}), card("P.E.K.K.A", 7, "epic", 2, {evo: true}), card("Phoenix", 4, "legendary", 1),
+      card("Prince", 5, "epic", 1), card("Princess", 3, "legendary", 1, {evo: true, singlegirl: true}), card("Ram Rider", 5, "legendary", 1, {singlegirl: true}),
+      card("Rascals", 5, "common", 2), card("Ronin", 5, "legendary", 1), card("Royal Ghost", 3, "legendary", 1, {evo: true}),
+      card("Royal Giant", 6, "common", 2, {evo: true}), card("Royal Hogs", 5, "rare", 2, {evo: true}), card("Royal Recruits", 7, "common", 2, {evo: true}),
+      card("Rune Giant", 4, "epic", 1, {singlegirl: true}), card("Skeleton Army", 3, "epic", 3, {evo: true}), card("Skeleton Barrel", 3, "common", 3, {evo: true}),
+      card("Skeleton Dragons", 4, "common", 1), card("Skeleton King", 4, "champion", 0, {hero: true}), card("Skeletons", 1, "common", 3, {evo: true}), card("Sparky", 6, "legendary", 1),
+      card("Spear Goblins", 2, "common", 3), card("Spirit Empress", 6, "legendary", 0, {singlegirl: true}), card("Suspicious Bush", 2, "rare", 1),
+      card("Three Musketeers", 9, "rare", 2), card("Valkyrie", 4, "rare", 2, {evo: true, hero: true, singlegirl: true}), card("Wall Breakers", 2, "epic", 3, {evo: true}),
+      card("Witch", 5, "epic", 2, {evo: true, singlegirl: true}), card("Wizard", 5, "rare", 2, {evo: true, hero: true}), card("Zappies", 4, "rare", 2),
+
+      // ---- Spells ----
+      card("Arrows", 3, "common", 3), card("Barbarian Barrel", 2, "epic", 2, {hero: true}), card("Clone", 3, "epic", 1),
+      card("Earthquake", 3, "rare", 3), card("Fireball", 4, "rare", 2), card("Freeze", 4, "epic", 1),
+      card("Giant Snowball", 2, "common", 1, {evo: true}), card("Goblin Barrel", 3, "epic", 3, {evo: true}), card("Goblin Curse", 2, "epic", 1),
+      card("Graveyard", 5, "legendary", 3), card("Lightning", 6, "epic", 1),
+      card("Mirror", 0, "epic", 3, {mirror: true, evo: true}), card("Poison", 4, "epic", 1), card("Rage", 2, "epic", 1),
+      card("Rocket", 6, "rare", 3), card("Royal Delivery", 3, "common", 1), card("The Log", 2, "legendary", 1),
+      card("Tornado", 3, "epic", 1), card("Void", 3, "epic", 1), card("Vines", 3, "epic", 1), card("Zap", 2, "common", 1, {evo: true}),
+
+      // ---- Buildings ----
+      card("Barbarian Hut", 6, "rare", 2), card("Bomb Tower", 4, "rare", 1), card("Cannon", 3, "common", 3, {evo: true}),
+      card("Elixir Collector", 6, "rare", 1), card("Goblin Cage", 4, "rare", 3, {evo: true}),
+      card("Goblin Drill", 4, "epic", 1, {evo: true}), card("Goblin Hut", 4, "rare", 3), card("Inferno Tower", 5, "rare", 2),
+      card("Mortar", 4, "common", 2, {evo: true}), card("Tesla", 4, "common", 2, {evo: true}), card("Tombstone", 3, "rare", 2, {hero: true}),
+      card("X-Bow", 6, "epic", 3),
+    ].sort((a, b) => a.name.localeCompare(b.name));
+
+    // ====== BUILD THE 8 SLOTS ======
+    const grid = document.getElementById("grid");
+    const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const hexToRgba = (hex, alpha) => {
+      const rawValue = hex.replace("#", "");
+      const value = rawValue.length === 3
+        ? [...rawValue].map(character => character + character).join("")
+        : rawValue;
+      const red = parseInt(value.slice(0, 2), 16);
+      const green = parseInt(value.slice(2, 4), 16);
+      const blue = parseInt(value.slice(4, 6), 16);
+      return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+    };
+
+    function getSlotFeatures(slot, baseCard) {
+      const special = slot.querySelector(".special");
+      const specialChoice = special.querySelector("input:checked")?.value;
+      const specialMode = special.dataset.mode;
+      const savedEvoActive = slot.dataset.evoActive === "true";
+      const savedHeroActive = slot.dataset.heroActive === "true";
+
+      const evoActive =
+        (specialMode === "evo" && specialChoice === "yes") ||
+        (specialMode === "evo/hero" && specialChoice === "evo") ||
+        (!specialChoice && savedEvoActive);
+      const heroActive = baseCard.rarity === "champion" ||
+        (specialMode === "hero" && specialChoice === "yes") ||
+        (specialMode === "evo/hero" && specialChoice === "hero") ||
+        (!specialChoice && savedHeroActive);
+
+      return { evoActive, heroActive };
+    }
+
+    function getCardImagePath(card, { evoActive, heroActive }) {
+      const suffix = evoActive
+        ? "-ev1"
+        : heroActive && card.rarity !== "champion" ? "-hero" : "";
+      const filename = suffix ? `${slug(card.name)}${suffix}${IMAGE_EXT}` :
+        (card.image || `${slug(card.name)}${IMAGE_EXT}`);
+      return IMAGE_FOLDER + filename;
+    }
+
+    function updateSlotImage(slot, card) {
+      if (!card) return;
+      const img = slot.querySelector(".card-img");
+      const features = getSlotFeatures(slot, card);
+      img.alt = `${card.name}${features.evoActive ? " Evolution" :
+        features.heroActive && card.rarity !== "champion" ? " Hero" : ""}`;
+      img.src = getCardImagePath(card, features);
+    }
+
+    for (let i = 0; i < 8; i++) {
+      const allowsChampion = i === 1 || i === 2;
+      const cardOptions = CARDS
+        .map((card, index) => ({ card, index }))
+        .filter(({ card }) => allowsChampion || card.rarity !== "champion")
+        .map(({ card, index }) => `<option value="${index}">${card.name}</option>`)
+        .join("");
+      const slot = document.createElement("div");
+      slot.className = "slot";
+      slot.innerHTML = `
+      <div class="placeholder">Slot ${i + 1}</div>
+      <img class="card-img" alt="">
+      <select>
+        <option value="">— Select card —</option>
+        ${cardOptions}
+      </select>
+      <div class="info"><span class="elixir"></span> <span class="rarity"></span></div>
+      <div class="row">
+        <label class="level-label">Level (1–16)</label>
+        <input type="number" class="level" min="1" max="16" value="11">
+      </div>
+      <div class="row stars">
+        <label>Stars</label>
+        <div class="star-options"></div>
+      </div>
+      <div class="row special">
+        <label class="special-label"></label>
+        <div class="special-options"></div>
+      </div>`;
+      grid.appendChild(slot);
+
+      const select = slot.querySelector("select");
+      const img = slot.querySelector("img");
+      const placeholder = slot.querySelector(".placeholder");
+      const elixir = slot.querySelector(".elixir");
+      const rarity = slot.querySelector(".rarity");
+      const stars = slot.querySelector(".stars");
+      const starOptions = slot.querySelector(".star-options");
+      const special = slot.querySelector(".special");
+      const specialLabel = slot.querySelector(".special-label");
+      const specialOptions = slot.querySelector(".special-options");
+      const level = slot.querySelector(".level");
+      const levelLabel = slot.querySelector(".level-label");
+
+      const updateStarBorder = () => {
+        const currentStarLevel = Number(starOptions.querySelector("input:checked")?.value || 0);
+        slot.style.setProperty(
+          "--slot-border",
+          currentStarLevel > 0 ? "#fad96a" : "#ddd"
+        );
+      };
+
+      const updateStarOptions = maxStarLevel => {
+        starOptions.innerHTML = Array.from({ length: maxStarLevel + 1 }, (_, n) => `
+        <label><input type="radio" name="stars-${i}" value="${n}" ${n === 0 ? "checked" : ""}> ${n}</label>
+      `).join("");
+        stars.classList.toggle("show", maxStarLevel > 0);
+        updateStarBorder();
+      };
+
+      const showSpecialOptions = (label, choices, defaultChoice) => {
+        specialLabel.textContent = label;
+        special.dataset.mode = label.toLowerCase();
+        specialOptions.innerHTML = choices.map(choice => `
+          <label>
+            <input type="radio" name="special-${i}" value="${choice.toLowerCase()}"
+              ${choice === defaultChoice ? "checked" : ""}>
+            ${choice}
+          </label>
+        `).join("");
+        special.classList.add("show");
+      };
+
+      const updateSpecialOptions = card => {
+        specialOptions.replaceChildren();
+        specialLabel.textContent = "";
+        delete special.dataset.mode;
+        special.classList.remove("show");
+
+        if (!card) return;
+
+        const canEvolve = card.evo;
+        const canBeHero = card.hero && card.rarity !== "champion";
+
+        if (i === 0 && canEvolve) {
+          showSpecialOptions("Evo", ["Yes", "No"], "No");
+        } else if (i === 1 && canBeHero) {
+          showSpecialOptions("Hero", ["Yes", "No"], "No");
+        } else if (i === 2 && canEvolve && canBeHero) {
+          showSpecialOptions("Evo/Hero", ["Evo", "Hero", "Neither"], "Neither");
+        } else if (i === 2 && canEvolve) {
+          showSpecialOptions("Evo", ["Yes", "No"], "No");
+        } else if (i === 2 && canBeHero) {
+          showSpecialOptions("Hero", ["Yes", "No"], "No");
+        }
+      };
+
+      const updateLevelMinimum = minLevel => {
+        level.min = minLevel;
+        levelLabel.textContent = `Level (${minLevel}–16)`;
+        level.value = Math.min(16, Math.max(minLevel, parseInt(level.value) || minLevel));
+      };
+
+      select.addEventListener("change", () => {
+        const c = CARDS[select.value];
+        delete slot.dataset.evoActive;
+        delete slot.dataset.heroActive;
+        if (!c) {
+          img.style.display = "none";
+          placeholder.style.display = "flex"; placeholder.textContent = `Slot ${i + 1}`;
+          elixir.textContent = ""; rarity.textContent = "";
+          slot.style.setProperty("--rarity", "#ddd");
+          slot.style.setProperty("--slot-background", "#fff");
+          slot.style.setProperty("--slot-border", "#ddd");
+          starOptions.replaceChildren();
+          stars.classList.remove("show");
+          updateSpecialOptions(null);
+          level.value = 11;
+          updateLevelMinimum(1);
+        } else {
+          elixir.textContent = c.mirror ? "+1" : c.elixir;
+          rarity.textContent = c.rarity;
+          const rarityColor = RARITY_COLORS[c.rarity] || "#ddd";
+          slot.style.setProperty("--rarity", rarityColor);
+          slot.style.setProperty("--slot-background", hexToRgba(rarityColor, 0.1));
+          updateStarOptions(c.starlevel);
+          updateSpecialOptions(c);
+          updateLevelMinimum(RARITY_MIN_LEVELS[c.rarity] || 1);
+          placeholder.textContent = c.name;
+          placeholder.style.display = "none";
+          img.style.display = "block";
+          img.onerror = () => { img.style.display = "none"; };
+          updateSlotImage(slot, c);
+        }
+        updateAverage();
+      });
+
+      starOptions.addEventListener("change", updateStarBorder);
+
+      specialOptions.addEventListener("change", () => {
+        const c = CARDS[select.value];
+        if (c) updateSlotImage(slot, c);
+      });
+
+      level.addEventListener("change", () => {
+        const minLevel = parseInt(level.min) || 1;
+        level.value = Math.min(16, Math.max(minLevel, parseInt(level.value) || minLevel));
+      });
+    }
+
+    function parseDeckUrlToken(token) {
+      let cardSlug = token.trim().toLowerCase();
+      let feature = null;
+
+      if (cardSlug.endsWith("-ev1")) {
+        feature = "evo";
+        cardSlug = cardSlug.slice(0, -4);
+      } else if (cardSlug.endsWith("-hero")) {
+        feature = "hero";
+        cardSlug = cardSlug.slice(0, -5);
+      }
+
+      const card = CARDS.find(candidate => slug(candidate.name) === cardSlug);
+      if (!card || (feature === "hero" && card.rarity === "champion")) return null;
+      return { card, feature };
+    }
+
+    function loadDeckFromUrl() {
+      const urlParameters = new URLSearchParams(window.location.search);
+      const requestedDeck = urlParameters.get("deck");
+      const deckParameter = requestedDeck ??
+        (window.location.search === "" ? DEFAULT_DECK : null);
+      if (!deckParameter) return;
+
+      const slots = [...grid.querySelectorAll(".slot")];
+      const tokens = deckParameter.split(",").slice(0, 8);
+
+      tokens.forEach((token, index) => {
+        const parsed = parseDeckUrlToken(token);
+        if (!parsed) return;
+
+        const { card, feature } = parsed;
+        if (feature === "evo" && (!card.evo || !EVO_SLOTS.has(index))) return;
+        if (feature === "hero" && (!card.hero || !HERO_SLOTS.has(index))) return;
+
+        const slot = slots[index];
+        const select = slot.querySelector("select");
+        const cardIndex = CARDS.findIndex(candidate => candidate.name === card.name);
+        const optionExists = [...select.options]
+          .some(option => option.value === String(cardIndex));
+        if (!optionExists) return;
+
+        select.value = String(cardIndex);
+        select.dispatchEvent(new Event("change"));
+
+        if (!feature) return;
+
+        const special = slot.querySelector(".special");
+        const mode = special.dataset.mode;
+        let featureValue = null;
+
+        if (feature === "evo") {
+          featureValue = mode === "evo" ? "yes" : mode === "evo/hero" ? "evo" : null;
+        } else if (feature === "hero") {
+          featureValue = mode === "hero" ? "yes" : mode === "evo/hero" ? "hero" : null;
+        }
+
+        const featureOption = featureValue
+          ? special.querySelector(`input[value="${featureValue}"]`)
+          : null;
+
+        if (featureOption) {
+          featureOption.checked = true;
+          featureOption.dispatchEvent(new Event("change", { bubbles: true }));
+        } else {
+          // Treat unsupported feature suffixes like invalid card names.
+          select.value = "";
+          select.dispatchEvent(new Event("change"));
+        }
+      });
+    }
+
+    loadDeckFromUrl();
+
+    function updateAverage() {
+      const selectedCards = [...grid.querySelectorAll("select")]
+        .map(s => CARDS[s.value]).filter(Boolean);
+      const average = document.getElementById("avg");
+
+      if (!selectedCards.length) {
+        average.textContent = "–";
+        return;
+      }
+
+      const regularCards = selectedCards.filter(c => !c.mirror);
+      const mirrors = selectedCards.length - regularCards.length;
+
+      // Mirror costs the average of the other cards plus one elixir.
+      if (mirrors && !regularCards.length) {
+        average.textContent = "–";
+        return;
+      }
+
+      const regularTotal = regularCards.reduce((total, c) => total + c.elixir, 0);
+      const mirrorCost = mirrors ? (regularTotal / regularCards.length) + 1 : 0;
+      const deckTotal = regularTotal + (mirrors * mirrorCost);
+      average.textContent = (deckTotal / selectedCards.length).toFixed(1);
+    }
+
+    function getDeckFromInputs() {
+      return [...grid.querySelectorAll(".slot")].map(slot => {
+        const select = slot.querySelector("select");
+        const baseCard = CARDS[select.value];
+        if (!baseCard) return null;
+
+        const currStarLevel = Number(slot.querySelector(".stars input:checked")?.value || 0);
+        const level = Number(slot.querySelector(".level").value);
+        const { evoActive, heroActive } = getSlotFeatures(slot, baseCard);
+
+        return { ...baseCard, currStarLevel, level, evoActive, heroActive };
+      });
+    }
+
+    function getEnabledChecks() {
+      return Object.fromEntries(
+        [...document.querySelectorAll("[data-check]")]
+          .map(input => [input.dataset.check, input.checked])
+      );
+    }
+
+    function hasDiagonalConflict(a, b, c, d, getValue) {
+      const value = getValue(a);
+      return value === getValue(b) && value !== getValue(c) && value !== getValue(d);
+    }
+
+    function hasComparisonDiagonalConflict(a, b, c, d, matchesFirst, matchesSecond) {
+      const diagonalIsMixed =
+        (matchesFirst(a) && matchesSecond(b)) ||
+        (matchesSecond(a) && matchesFirst(b));
+
+      return diagonalIsMixed &&
+        !matchesFirst(c) && !matchesSecond(c) &&
+        !matchesFirst(d) && !matchesSecond(d);
+    }
+
+    function checkDeck(deck, checks) {
+      if (deck.length !== 8) {
+        throw new Error("Deck must have exactly 8 cards");
+      }
+
+      // Champion options only exist in displayed slots 2 and 3.
+      if (deck.some((card, index) =>
+        card.rarity === "champion" && index !== 1 && index !== 2
+      )) {
+        return false;
+      }
+
+      const attributeChecks = [
+        ["elixir", card => card.elixir],
+        ["rarity", card => card.rarity],
+        ["starLevel", card => card.starlevel],
+        ["currStarLevel", card => card.currStarLevel],
+        ["level", card => card.level]
+      ];
+
+      const comparisonChecks = [
+        [
+          "compareRareChampion",
+          card => card.rarity === "rare",
+          card => card.rarity === "champion"
+        ],
+        [
+          "compareEvoEpic",
+          card => card.evoActive,
+          card => card.rarity === "epic"
+        ],
+        [
+          "compareHeroRare",
+          card => card.heroActive,
+          card => card.rarity === "rare"
+        ]
+      ];
+
+      // Availability is based on what each card supports, not what the user
+      // activated. The combined check catches a diagonal pair with neither
+      // capability when its two adjacent cards split Evo and Hero support.
+      const evoHeroAvailabilityChecks = [
+        card => card.evo,
+        card => card.hero,
+        card => card.evo || card.hero
+      ];
+
+      for (let i = 0; i < 4; i++) {
+        for (const [diagonal, adjacentA, adjacentB] of CHECK_MAP.get(i)) {
+          for (const [checkName, getValue] of attributeChecks) {
+            if (checks[checkName] && hasDiagonalConflict(
+              deck[i], deck[diagonal], deck[adjacentA], deck[adjacentB], getValue
+            )) {
+              return false;
+            }
+          }
+
+          for (const [checkName, matchesFirst, matchesSecond] of comparisonChecks) {
+            if (checks[checkName] && hasComparisonDiagonalConflict(
+              deck[i], deck[diagonal], deck[adjacentA], deck[adjacentB],
+              matchesFirst, matchesSecond
+            )) {
+              return false;
+            }
+          }
+
+          if (checks.evoHeroAvailability) {
+            for (const getAvailability of evoHeroAvailabilityChecks) {
+              if (hasDiagonalConflict(
+                deck[i], deck[diagonal], deck[adjacentA], deck[adjacentB],
+                getAvailability
+              )) {
+                return false;
+              }
+            }
+          }
+        }
+      }
+
+      // Active Evos and Heroes always enforce their placement rules. If the
+      // user selected none, these checks do not restrict the ordering.
+      for (let i = 0; i < deck.length; i++) {
+        if (deck[i].evoActive && !EVO_SLOTS.has(i)) return false;
+        if (deck[i].heroActive && !HERO_SLOTS.has(i)) return false;
+      }
+      
+      if (checks.femaleCaptain &&
+          deck.filter(card => card.singlegirl === true).length > 0 &&
+          !deck[0].singlegirl &&
+          !deck[3].singlegirl &&
+          !deck[4].singlegirl &&
+          !deck[7].singlegirl) {
+        return false;
+      }
+
+      return true;
+    }
+
+    function findValidDecks(cards, checks) {
+      const matches = [];
+      const ordering = [];
+      const used = Array(cards.length).fill(false);
+      let validCount = 0;
+
+      const visit = () => {
+        if (ordering.length === cards.length) {
+          if (checkDeck(ordering, checks)) {
+            validCount++;
+            if (matches.length < MAX_STORED_RESULTS) matches.push([...ordering]);
+          }
+          return;
+        }
+
+        for (let i = 0; i < cards.length; i++) {
+          if (used[i]) continue;
+          used[i] = true;
+          ordering.push(cards[i]);
+          visit();
+          ordering.pop();
+          used[i] = false;
+        }
+      };
+
+      visit();
+      return { matches, validCount };
+    }
+
+    function formatCard(card) {
+      const feature = card.evoActive ? " [Evo]" : card.heroActive ? " [Hero]" : "";
+      return card.name + feature;
+    }
+
+    function applyDeckOrdering(deck) {
+      const slots = [...grid.querySelectorAll(".slot")];
+
+      deck.forEach((card, index) => {
+        const slot = slots[index];
+        const select = slot.querySelector("select");
+        const cardIndex = CARDS.findIndex(candidate => candidate.name === card.name);
+
+        select.value = String(cardIndex);
+        select.dispatchEvent(new Event("change"));
+
+        const level = slot.querySelector(".level");
+        level.value = card.level;
+        level.dispatchEvent(new Event("change"));
+
+        const starOption = slot.querySelector(
+          `.stars input[value="${card.currStarLevel}"]`
+        );
+        if (starOption) {
+          starOption.checked = true;
+          starOption.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+
+        const special = slot.querySelector(".special");
+        let specialValue;
+        if (special.dataset.mode === "evo/hero") {
+          specialValue = card.evoActive ? "evo" : card.heroActive ? "hero" : "neither";
+        } else if (special.dataset.mode === "evo") {
+          specialValue = card.evoActive ? "yes" : "no";
+        } else if (special.dataset.mode === "hero") {
+          specialValue = card.heroActive ? "yes" : "no";
+        }
+
+        const specialOption = specialValue
+          ? special.querySelector(`input[value="${specialValue}"]`)
+          : null;
+        if (specialOption) {
+          specialOption.checked = true;
+          specialOption.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+
+        // Preserve active features even if their control is hidden in this viewed ordering.
+        slot.dataset.evoActive = String(card.evoActive);
+        slot.dataset.heroActive = String(card.heroActive);
+        updateSlotImage(slot, card);
+      });
+
+      updateAverage();
+      grid.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderMatches(matches, validCount, requestedPage = 0) {
+      const results = document.getElementById("results");
+
+      if (!validCount) {
+        results.textContent = "No valid arrangements found with the selected checks.";
+        return;
+      }
+
+      results.replaceChildren();
+
+      const pageCount = Math.ceil(matches.length / RESULTS_PER_PAGE);
+      const page = Math.max(0, Math.min(requestedPage, pageCount - 1));
+      const start = page * RESULTS_PER_PAGE;
+      const end = Math.min(start + RESULTS_PER_PAGE, matches.length);
+
+      const heading = document.createElement("div");
+      heading.className = "results-heading";
+      heading.textContent = validCount > MAX_STORED_RESULTS
+        ? `Showing ${start + 1}-${end} of the first ${MAX_STORED_RESULTS} valid arrangements (${validCount.toLocaleString()} total).`
+        : `Showing ${start + 1}-${end} of ${validCount.toLocaleString()} valid arrangements.`;
+      results.appendChild(heading);
+
+      const list = document.createElement("ol");
+      list.className = "result-list";
+
+      matches.slice(start, end).forEach((deck, pageIndex) => {
+        const index = start + pageIndex;
+        const item = document.createElement("li");
+        item.className = "result-item";
+
+        const order = document.createElement("div");
+        order.className = "result-order";
+        order.textContent = [
+          `${index + 1}.`,
+          `Top:    ${deck.slice(0, 4).map(formatCard).join(" | ")}`,
+          `Bottom: ${deck.slice(4).map(formatCard).join(" | ")}`
+        ].join("\n");
+
+        const view = document.createElement("button");
+        view.type = "button";
+        view.className = "view-result";
+        view.textContent = "View";
+        view.setAttribute("aria-label", `View arrangement ${index + 1}`);
+        view.addEventListener("click", () => applyDeckOrdering(deck));
+
+        item.append(order, view);
+        list.appendChild(item);
+      });
+
+      results.appendChild(list);
+
+      if (pageCount > 1) {
+        const pagination = document.createElement("div");
+        pagination.className = "results-pagination";
+
+        const previous = document.createElement("button");
+        previous.type = "button";
+        previous.textContent = "Previous";
+        previous.disabled = page === 0;
+        previous.addEventListener("click", () => renderMatches(matches, validCount, page - 1));
+
+        const position = document.createElement("span");
+        position.textContent = `Page ${page + 1} of ${pageCount}`;
+
+        const next = document.createElement("button");
+        next.type = "button";
+        next.textContent = "Next";
+        next.disabled = page === pageCount - 1;
+        next.addEventListener("click", () => renderMatches(matches, validCount, page + 1));
+
+        pagination.append(previous, position, next);
+        results.appendChild(pagination);
+      }
+    }
+
+    function formatDeckString(deck) {
+      return deck.map(card => {
+        const suffix = card.evoActive ? "-ev1" :
+          card.heroActive && card.rarity !== "champion" ? "-hero" : "";
+        return slug(card.name) + suffix;
+      }).join(",");
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return;
+        } catch (error) {
+          // Local files and non-secure pages may need the fallback below.
+        }
+      }
+
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.setAttribute("readonly", "");
+      textArea.style.position = "fixed";
+      textArea.style.opacity = "0";
+      document.body.appendChild(textArea);
+      textArea.select();
+      const copied = document.execCommand("copy");
+      textArea.remove();
+      if (!copied) throw new Error("Clipboard access was denied.");
+    }
+
+    document.getElementById("copy-deck").addEventListener("click", async () => {
+      const deck = getDeckFromInputs();
+      const status = document.getElementById("copy-status");
+
+      if (deck.some(card => !card)) {
+        status.textContent = "Select a card in all 8 slots before copying.";
+        return;
+      }
+
+      try {
+        await copyText(formatDeckString(deck));
+        status.textContent = "Deck string copied.";
+      } catch (error) {
+        status.textContent = "Could not copy the deck string.";
+      }
+    });
+
+    document.getElementById("organize").addEventListener("click", () => {
+      const deck = getDeckFromInputs();
+      const results = document.getElementById("results");
+
+      if (deck.some(card => !card)) {
+        results.textContent = "Select a card in all 8 slots before organizing the deck.";
+        return;
+      }
+
+      const seenCards = new Set();
+      const duplicateCards = new Set();
+      for (const card of deck) {
+        if (seenCards.has(card.name)) duplicateCards.add(card.name);
+        seenCards.add(card.name);
+      }
+
+      if (duplicateCards.size) {
+        results.textContent = `Remove duplicate cards before organizing: ${[...duplicateCards].join(", ")}.`;
+        return;
+      }
+
+      const { matches, validCount } = findValidDecks(deck, getEnabledChecks());
+      renderMatches(matches, validCount);
+    });
+  </script>
+
+</body>
+
+</html>
