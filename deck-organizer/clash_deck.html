@@ -553,32 +553,24 @@
   <div align="center">
     <p>
       <a href="https://cjxthecoder.github.io">cjxthecoder</a> | <a href="https://github.com/cjxthecoder">GitHub</a> | <a href="https://www.linkedin.com/in/daniel-cheng-71b475279">LinkedIn</a>
-      <br>
-      <a All card assets belongs to Supercell.</a>
     </p>
   </div>
 
-  <script>
+  <script type="module">
+    import { CardSlot } from "./card_slot.js";
+
+    import {
+      CARDS,
+      DEFAULT_DECK,
+      formatCard,
+      formatDeckString,
+      parseDeckUrlToken
+    } from "./card.js";
+
     // ====== EASY SETTINGS ======
-    const IMAGE_FOLDER = "images/";
-    const IMAGE_EXT = ".png";
+    const THEME_STORAGE_KEY = "deck-organizer-theme";
     const RESULTS_PER_PAGE = 10;
     const MAX_STORED_RESULTS = 200;
-    const DEFAULT_DECK = [
-      "princess-ev1", "goblins-hero", "mighty-miner", "bomb-tower",
-      "rocket", "rage", "goblin-barrel", "the-log"
-    ].join(",");
-
-    const RARITY_COLORS = {
-      common: "#808080", rare: "#fa6300", epic: "#c800fa",
-      legendary: "#95f76e", champion: "#fed700"
-    };
-
-    const RARITY_MIN_LEVELS = {
-      common: 1, rare: 3, epic: 6, legendary: 9, champion: 11
-    };
-
-    const THEME_STORAGE_KEY = "deck-organizer-theme";
 
     function getStoredTheme() {
       try {
@@ -628,274 +620,12 @@
     const EVO_SLOTS = new Set([0, 2]);
     const HERO_SLOTS = new Set([1, 2]);
 
-    const card = (name, elixir, rarity, type, starlevel, extras = {}) =>
-      ({ name, elixir, rarity, type, starlevel, evo: false, hero: false, ...extras });
-
-    const CARDS = [
-      // ---- Troops ----
-      card("Archer Queen", 5, "champion", "troop", 0, {hero: true, singlegirl: true}), card("Archers", 3, "common", "troop", 2, {evo: true, singlegirl: true}), card("Baby Dragon", 4, "epic", "troop", 2, {evo: true}),
-      card("Balloon", 5, "epic", "troop", 3, {hero: true}), card("Bandit", 3, "legendary", "troop", 1, {singlegirl: true}), card("Barbarians", 5, "common", "troop", 2, {evo: true}),
-      card("Bats", 2, "common", "troop", 2, {evo: true}), card("Battle Healer", 4, "rare", "troop", 1, {singlegirl: true}), card("Battle Ram", 4, "rare", "troop", 2, {evo: true}),
-      card("Berserker", 2, "common", "troop", 1, {hero: true, singlegirl: true}), card("Bomber", 2, "common", "troop", 2, {evo: true}),
-      card("Boss Bandit", 6, "champion", "troop", 0, {hero: true, singlegirl: true}), card("Bowler", 5, "epic", "troop", 2, {hero: true}), card("Cannon Cart", 5, "epic", "troop", 3),
-      card("Dark Prince", 4, "epic", "troop", 1, {hero: true}), card("Dart Goblin", 3, "rare", "troop", 2, {evo: true}), card("Electro Dragon", 5, "epic", "troop", 1, {evo: true}),
-      card("Electro Giant", 7, "epic", "troop", 1, {evo: true}), card("Electro Spirit", 1, "common", "troop", 1), card("Electro Wizard", 4, "legendary", "troop", 1, {hero: true}),
-      card("Elite Barbarians", 6, "common", "troop", 2, {evo: true}), card("Elixir Golem", 3, "rare", "troop", 1), card("Executioner", 5, "epic", "troop", 2, {evo: true}),
-      card("Fire Spirit", 1, "common", "troop", 1), card("Firecracker", 3, "common", "troop", 1, {evo: true, singlegirl: true}), card("Fisherman", 3, "legendary", "troop", 1),
-      card("Flying Machine", 4, "rare", "troop", 1), card("Furnace", 4, "rare", "troop", 1, {evo: true}), card("Giant", 5, "rare", "troop", 2, {evo: true, hero: true}), card("Giant Skeleton", 6, "epic", "troop", 3),
-      card("Goblin Demolisher", 4, "rare", "troop", 1), card("Goblin Gang", 3, "common", "troop", 3), card("Goblin Giant", 6, "epic", "troop", 3, {evo: true}),
-      card("Goblin Machine", 5, "legendary", "troop", 1), card("Goblins", 2, "common", "troop", 3, {hero: true}), card("Goblinstein", 5, "champion", "troop", 0, {hero: true}),
-      card("Golden Knight", 4, "champion", "troop", 0, {hero: true}), card("Golem", 8, "epic", "troop", 2), card("Guards", 3, "epic", "troop", 2), card("Heal Spirit", 1, "rare", "troop", 1),
-      card("Hog Rider", 4, "rare", "troop", 3), card("Hunter", 4, "epic", "troop", 3, {evo: true}), card("Ice Golem", 2, "rare", "troop", 1, {hero: true}),
-      card("Ice Spirit", 1, "common", "troop", 1, {evo: true}), card("Ice Wizard", 3, "legendary", "troop", 1, {hero: true}), card("Inferno Dragon", 4, "legendary", "troop", 3, {evo: true}),
-      card("Knight", 3, "common", "troop", 3, {evo: true, hero: true}), card("Lava Hound", 7, "legendary", "troop", 2), card("Little Prince", 3, "champion", "troop", 0, {hero: true}),
-      card("Lumberjack", 4, "legendary", "troop", 1, {evo: true}), card("Magic Archer", 4, "legendary", "troop", 3, {hero: true}), card("Mega Knight", 7, "legendary", "troop", 2, {evo: true}),
-      card("Mega Minion", 3, "rare", "troop", 2, {hero: true}), card("Mighty Miner", 4, "champion", "troop", 0, {hero: true}), card("Mini P.E.K.K.A", 4, "rare", "troop", 2, {hero: true}),
-      card("Miner", 3, "legendary", "troop", 2), card("Minion Giant", 4, "rare", "troop", 1), card("Minion Horde", 5, "common", "troop", 3, {evo: true}), card("Minions", 3, "common", "troop", 3),
-      card("Monk", 5, "champion", "troop", 0, {hero: true}), card("Mother Witch", 4, "legendary", "troop", 3, {singlegirl: true}), card("Musketeer", 4, "rare", "troop", 2, {evo: true, hero: true, singlegirl: true}),
-      card("Night Witch", 4, "legendary", "troop", 2, {singlegirl: true}), card("P.E.K.K.A", 7, "epic", "troop", 2, {evo: true}), card("Phoenix", 4, "legendary", "troop", 1),
-      card("Prince", 5, "epic", "troop", 1), card("Princess", 3, "legendary", "troop", 1, {evo: true, singlegirl: true}), card("Ram Rider", 5, "legendary", "troop", 1, {singlegirl: true}),
-      card("Rascals", 5, "common", "troop", 2), card("Ronin", 5, "legendary", "troop", 1), card("Royal Ghost", 3, "legendary", "troop", 1, {evo: true}),
-      card("Royal Giant", 6, "common", "troop", 2, {evo: true}), card("Royal Hogs", 5, "rare", "troop", 2, {evo: true}), card("Royal Recruits", 7, "common", "troop", 2, {evo: true}),
-      card("Rune Giant", 4, "epic", "troop", 1, {singlegirl: true}), card("Skeleton Army", 3, "epic", "troop", 3, {evo: true}), card("Skeleton Barrel", 3, "common", "troop", 3, {evo: true}),
-      card("Skeleton Dragons", 4, "common", "troop", 1), card("Skeleton King", 4, "champion", "troop", 0, {hero: true}), card("Skeletons", 1, "common", "troop", 3, {evo: true}), card("Sparky", 6, "legendary", "troop", 1),
-      card("Spear Goblins", 2, "common", "troop", 3), card("Spirit Empress", 6, "legendary", "troop", 0, {singlegirl: true}), card("Suspicious Bush", 2, "rare", "troop", 1),
-      card("Three Musketeers", 9, "rare", "troop", 2), card("Valkyrie", 4, "rare", "troop", 2, {evo: true, hero: true, singlegirl: true}), card("Wall Breakers", 2, "epic", "troop", 3, {evo: true}),
-      card("Witch", 5, "epic", "troop", 2, {evo: true, singlegirl: true}), card("Wizard", 5, "rare", "troop", 2, {evo: true, hero: true}), card("Zappies", 4, "rare", "troop", 2),
-
-      // ---- Spells ----
-      card("Arrows", 3, "common", "spell", 3), card("Barbarian Barrel", 2, "epic", "spell", 2, {hero: true}), card("Clone", 3, "epic", "spell", 1),
-      card("Earthquake", 3, "rare", "spell", 3), card("Fireball", 4, "rare", "spell", 2), card("Freeze", 4, "epic", "spell", 1),
-      card("Giant Snowball", 2, "common", "spell", 1, {evo: true}), card("Goblin Barrel", 3, "epic", "spell", 3, {evo: true}), card("Goblin Curse", 2, "epic", "spell", 1),
-      card("Graveyard", 5, "legendary", "spell", 3), card("Lightning", 6, "epic", "spell", 1),
-      card("Mirror", 0, "epic", "spell", 3, {mirror: true, evo: true}), card("Poison", 4, "epic", "spell", 1), card("Rage", 2, "epic", "spell", 1),
-      card("Rocket", 6, "rare", "spell", 3), card("Royal Delivery", 3, "common", "spell", 1), card("The Log", 2, "legendary", "spell", 1),
-      card("Tornado", 3, "epic", "spell", 1), card("Void", 3, "epic", "spell", 1), card("Vines", 3, "epic", "spell", 1), card("Zap", 2, "common", "spell", 1, {evo: true}),
-
-      // ---- Buildings ----
-      card("Barbarian Hut", 6, "rare", "building", 2), card("Bomb Tower", 4, "rare", "building", 1), card("Cannon", 3, "common", "building", 3, {evo: true}),
-      card("Elixir Collector", 6, "rare", "building", 2), card("Goblin Cage", 4, "rare", "building", 3, {evo: true}),
-      card("Goblin Drill", 4, "epic", "building", 1, {evo: true}), card("Goblin Hut", 4, "rare", "building", 3), card("Inferno Tower", 5, "rare", "building", 2),
-      card("Mortar", 4, "common", "building", 2, {evo: true}), card("Tesla", 4, "common", "building", 2, {evo: true}), card("Tombstone", 3, "rare", "building", 2, {hero: true}),
-      card("X-Bow", 6, "epic", "building", 3),
-    ].sort((a, b) => a.name.localeCompare(b.name));
-
     // ====== BUILD THE 8 SLOTS ======
     const grid = document.getElementById("grid");
-    const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const hexToRgba = (hex, alpha) => {
-      const rawValue = hex.replace("#", "");
-      const value = rawValue.length === 3
-        ? [...rawValue].map(character => character + character).join("")
-        : rawValue;
-      const red = parseInt(value.slice(0, 2), 16);
-      const green = parseInt(value.slice(2, 4), 16);
-      const blue = parseInt(value.slice(4, 6), 16);
-      return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
-    };
 
-    function getSlotFeatures(slot, baseCard) {
-      const special = slot.querySelector(".special");
-      const specialChoice = special.querySelector("input:checked")?.value;
-      const specialMode = special.dataset.mode;
-      const savedEvoActive = slot.dataset.evoActive === "true";
-      const savedHeroActive = slot.dataset.heroActive === "true";
-
-      const evoActive =
-        (specialMode === "evo" && specialChoice === "yes") ||
-        (specialMode === "evo/hero" && specialChoice === "evo") ||
-        (!specialChoice && savedEvoActive);
-      const heroActive = baseCard.rarity === "champion" ||
-        (specialMode === "hero" && specialChoice === "yes") ||
-        (specialMode === "evo/hero" && specialChoice === "hero") ||
-        (!specialChoice && savedHeroActive);
-
-      return { evoActive, heroActive };
-    }
-
-    function getCardImagePath(card, { evoActive, heroActive }) {
-      const suffix = evoActive
-        ? "-ev1"
-        : heroActive && card.rarity !== "champion" ? "-hero" : "";
-      const filename = suffix ? `${slug(card.name)}${suffix}${IMAGE_EXT}` :
-        (card.image || `${slug(card.name)}${IMAGE_EXT}`);
-      return IMAGE_FOLDER + filename;
-    }
-
-    function updateSlotImage(slot, card) {
-      if (!card) return;
-      const img = slot.querySelector(".card-img");
-      const features = getSlotFeatures(slot, card);
-      img.alt = `${card.name}${features.evoActive ? " Evolution" :
-        features.heroActive && card.rarity !== "champion" ? " Hero" : ""}`;
-      img.src = getCardImagePath(card, features);
-    }
-
+    const slots = [];
     for (let i = 0; i < 8; i++) {
-      const allowsChampion = i === 1 || i === 2;
-      const cardOptions = CARDS
-        .map((card, index) => ({ card, index }))
-        .filter(({ card }) => allowsChampion || card.rarity !== "champion")
-        .map(({ card, index }) => `<option value="${index}">${card.name}</option>`)
-        .join("");
-      const slot = document.createElement("div");
-      slot.className = "slot";
-      slot.innerHTML = `
-      <div class="placeholder">Slot ${i + 1}</div>
-      <img class="card-img" alt="">
-      <select>
-        <option value="">— Select card —</option>
-        ${cardOptions}
-      </select>
-      <div class="info"><span class="elixir"></span> <span class="rarity"></span></div>
-      <div class="row">
-        <label class="level-label">Level (1–16)</label>
-        <input type="number" class="level" min="1" max="16" value="11">
-      </div>
-      <div class="row stars">
-        <label>Stars</label>
-        <div class="star-options"></div>
-      </div>
-      <div class="row special">
-        <label class="special-label"></label>
-        <div class="special-options"></div>
-      </div>`;
-      grid.appendChild(slot);
-
-      const select = slot.querySelector("select");
-      const img = slot.querySelector("img");
-      const placeholder = slot.querySelector(".placeholder");
-      const elixir = slot.querySelector(".elixir");
-      const rarity = slot.querySelector(".rarity");
-      const stars = slot.querySelector(".stars");
-      const starOptions = slot.querySelector(".star-options");
-      const special = slot.querySelector(".special");
-      const specialLabel = slot.querySelector(".special-label");
-      const specialOptions = slot.querySelector(".special-options");
-      const level = slot.querySelector(".level");
-      const levelLabel = slot.querySelector(".level-label");
-
-      const updateStarBorder = () => {
-        const currentStarLevel = Number(starOptions.querySelector("input:checked")?.value || 0);
-        slot.style.setProperty(
-          "--slot-border",
-          currentStarLevel > 0 ? "#fad96a" : "var(--border-color)"
-        );
-      };
-
-      const updateStarOptions = maxStarLevel => {
-        starOptions.innerHTML = Array.from({ length: maxStarLevel + 1 }, (_, n) => `
-        <label><input type="radio" name="stars-${i}" value="${n}" ${n === 0 ? "checked" : ""}> ${n}</label>
-      `).join("");
-        stars.classList.toggle("show", maxStarLevel > 0);
-        updateStarBorder();
-      };
-
-      const showSpecialOptions = (label, choices, defaultChoice) => {
-        specialLabel.textContent = label;
-        special.dataset.mode = label.toLowerCase();
-        specialOptions.innerHTML = choices.map(choice => `
-          <label>
-            <input type="radio" name="special-${i}" value="${choice.toLowerCase()}"
-              ${choice === defaultChoice ? "checked" : ""}>
-            ${choice}
-          </label>
-        `).join("");
-        special.classList.add("show");
-      };
-
-      const updateSpecialOptions = card => {
-        specialOptions.replaceChildren();
-        specialLabel.textContent = "";
-        delete special.dataset.mode;
-        special.classList.remove("show");
-
-        if (!card) return;
-
-        const canEvolve = card.evo;
-        const canBeHero = card.hero && card.rarity !== "champion";
-
-        if (i === 0 && canEvolve) {
-          showSpecialOptions("Evo", ["Yes", "No"], "No");
-        } else if (i === 1 && canBeHero) {
-          showSpecialOptions("Hero", ["Yes", "No"], "No");
-        } else if (i === 2 && canEvolve && canBeHero) {
-          showSpecialOptions("Evo/Hero", ["Evo", "Hero", "Neither"], "Neither");
-        } else if (i === 2 && canEvolve) {
-          showSpecialOptions("Evo", ["Yes", "No"], "No");
-        } else if (i === 2 && canBeHero) {
-          showSpecialOptions("Hero", ["Yes", "No"], "No");
-        }
-      };
-
-      const updateLevelMinimum = minLevel => {
-        level.min = minLevel;
-        levelLabel.textContent = `Level (${minLevel}–16)`;
-        level.value = Math.min(16, Math.max(minLevel, parseInt(level.value) || minLevel));
-      };
-
-      select.addEventListener("change", () => {
-        const c = CARDS[select.value];
-        delete slot.dataset.evoActive;
-        delete slot.dataset.heroActive;
-        if (!c) {
-          img.style.display = "none";
-          placeholder.style.display = "flex"; placeholder.textContent = `Slot ${i + 1}`;
-          elixir.textContent = ""; rarity.textContent = "";
-          slot.style.setProperty("--rarity", "var(--text-color)");
-          slot.style.removeProperty("--slot-background");
-          slot.style.setProperty("--slot-border", "var(--border-color)");
-          starOptions.replaceChildren();
-          stars.classList.remove("show");
-          updateSpecialOptions(null);
-          level.value = 11;
-          updateLevelMinimum(1);
-        } else {
-          elixir.textContent = c.mirror ? "+1" : c.elixir;
-          rarity.textContent = c.rarity;
-          const rarityColor = RARITY_COLORS[c.rarity] || "var(--text-color)";
-          slot.style.setProperty("--rarity", rarityColor);
-          slot.style.setProperty("--slot-background", hexToRgba(rarityColor, 0.1));
-          updateStarOptions(c.starlevel);
-          updateSpecialOptions(c);
-          updateLevelMinimum(RARITY_MIN_LEVELS[c.rarity] || 1);
-          placeholder.textContent = c.name;
-          placeholder.style.display = "none";
-          img.style.display = "block";
-          img.onerror = () => { img.style.display = "none"; };
-          updateSlotImage(slot, c);
-        }
-        updateAverage();
-      });
-
-      starOptions.addEventListener("change", updateStarBorder);
-
-      specialOptions.addEventListener("change", () => {
-        const c = CARDS[select.value];
-        if (c) updateSlotImage(slot, c);
-      });
-
-      level.addEventListener("change", () => {
-        const minLevel = parseInt(level.min) || 1;
-        level.value = Math.min(16, Math.max(minLevel, parseInt(level.value) || minLevel));
-      });
-    }
-
-    function parseDeckUrlToken(token) {
-      let cardSlug = token.trim().toLowerCase();
-      let feature = null;
-
-      if (cardSlug.endsWith("-ev1")) {
-        feature = "evo";
-        cardSlug = cardSlug.slice(0, -4);
-      } else if (cardSlug.endsWith("-hero")) {
-        feature = "hero";
-        cardSlug = cardSlug.slice(0, -5);
-      }
-
-      const card = CARDS.find(candidate => slug(candidate.name) === cardSlug);
-      if (!card || (feature === "hero" && card.rarity === "champion")) return null;
-      return { card, feature };
+      slots.push(new CardSlot(i, grid, { onChange: updateAverage }));
     }
 
     function loadDeckFromUrl() {
@@ -905,7 +635,6 @@
         (window.location.search === "" ? DEFAULT_DECK : null);
       if (!deckParameter) return;
 
-      const slots = [...grid.querySelectorAll(".slot")];
       const tokens = deckParameter.split(",").slice(0, 8);
 
       tokens.forEach((token, index) => {
@@ -917,7 +646,7 @@
         if (feature === "hero" && (!card.hero || !HERO_SLOTS.has(index))) return;
 
         const slot = slots[index];
-        const select = slot.querySelector("select");
+        const select = slot.select;
         const cardIndex = CARDS.findIndex(candidate => candidate.name === card.name);
         const optionExists = [...select.options]
           .some(option => option.value === String(cardIndex));
@@ -928,7 +657,7 @@
 
         if (!feature) return;
 
-        const special = slot.querySelector(".special");
+        const special = slot.special;
         const mode = special.dataset.mode;
         let featureValue = null;
 
@@ -956,8 +685,9 @@
     loadDeckFromUrl();
 
     function updateAverage() {
-      const selectedCards = [...grid.querySelectorAll("select")]
-        .map(s => CARDS[s.value]).filter(Boolean);
+      const selectedCards = slots
+        .map(slot => CARDS[slot.select.value])
+        .filter(Boolean);
       const average = document.getElementById("avg");
 
       if (!selectedCards.length) {
@@ -981,17 +711,7 @@
     }
 
     function getDeckFromInputs() {
-      return [...grid.querySelectorAll(".slot")].map(slot => {
-        const select = slot.querySelector("select");
-        const baseCard = CARDS[select.value];
-        if (!baseCard) return null;
-
-        const currStarLevel = Number(slot.querySelector(".stars input:checked")?.value || 0);
-        const level = Number(slot.querySelector(".level").value);
-        const { evoActive, heroActive } = getSlotFeatures(slot, baseCard);
-
-        return { ...baseCard, currStarLevel, level, evoActive, heroActive };
-      });
+      return slots.map(slot => slot.getDeckCard());
     }
 
     function getEnabledChecks() {
@@ -1144,35 +864,28 @@
       return { matches, validCount };
     }
 
-    function formatCard(card) {
-      const feature = card.evoActive ? " [Evo]" : card.heroActive ? " [Hero]" : "";
-      return card.name + feature;
-    }
-
     function applyDeckOrdering(deck) {
-      const slots = [...grid.querySelectorAll(".slot")];
-
       deck.forEach((card, index) => {
         const slot = slots[index];
-        const select = slot.querySelector("select");
+        const select = slot.select;
         const cardIndex = CARDS.findIndex(candidate => candidate.name === card.name);
 
         select.value = String(cardIndex);
         select.dispatchEvent(new Event("change"));
 
-        const level = slot.querySelector(".level");
+        const level = slot.level;
         level.value = card.level;
         level.dispatchEvent(new Event("change"));
 
-        const starOption = slot.querySelector(
-          `.stars input[value="${card.currStarLevel}"]`
+        const starOption = slot.starOptions.querySelector(
+          `input[value="${card.currStarLevel}"]`
         );
         if (starOption) {
           starOption.checked = true;
           starOption.dispatchEvent(new Event("change", { bubbles: true }));
         }
 
-        const special = slot.querySelector(".special");
+        const special = slot.special;
         let specialValue;
         if (special.dataset.mode === "evo/hero") {
           specialValue = card.evoActive ? "evo" : card.heroActive ? "hero" : "neither";
@@ -1191,9 +904,9 @@
         }
 
         // Preserve active features even if their control is hidden in this viewed ordering.
-        slot.dataset.evoActive = String(card.evoActive);
-        slot.dataset.heroActive = String(card.heroActive);
-        updateSlotImage(slot, card);
+        slot.element.dataset.evoActive = String(card.evoActive);
+        slot.element.dataset.heroActive = String(card.heroActive);
+        slot.updateImage(card);
       });
 
       updateAverage();
@@ -1273,15 +986,6 @@
         pagination.append(previous, position, next);
         results.appendChild(pagination);
       }
-    }
-
-    function formatDeckString(deck) {
-      return deck.map(card => {
-        if (!card) return "";
-        const suffix = card.evoActive ? "-ev1" :
-          card.heroActive && card.rarity !== "champion" ? "-hero" : "";
-        return slug(card.name) + suffix;
-      }).join(",");
     }
 
     document.getElementById("refresh-deck").addEventListener("click", () => {
