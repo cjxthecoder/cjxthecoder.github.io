@@ -17,7 +17,7 @@ const card = (name, elixir, rarity, type, starlevel, extras = {}) =>
 
 export const CARDS = [
       // ---- Troops ----
-      card("Archer Queen", 5, "champion", "troop", 0, {hero: true, singlegirl: true}), card("Archers", 3, "common", "troop", 2, {evo: true, singlegirl: true}), card("Baby Dragon", 4, "epic", "troop", 2, {evo: true}),
+      card("Archer Queen", 5, "champion", "troop", 0, {evo: true, hero: true, singlegirl: true}), card("Archers", 3, "common", "troop", 2, {evo: true, singlegirl: true}), card("Baby Dragon", 4, "epic", "troop", 2, {evo: true}),
       card("Balloon", 5, "epic", "troop", 3, {hero: true}), card("Bandit", 3, "legendary", "troop", 1, {singlegirl: true}), card("Barbarians", 5, "common", "troop", 2, {evo: true}),
       card("Bats", 2, "common", "troop", 2, {evo: true}), card("Battle Healer", 4, "rare", "troop", 1, {singlegirl: true}), card("Battle Ram", 4, "rare", "troop", 2, {evo: true}),
       card("Berserker", 2, "common", "troop", 1, {hero: true, singlegirl: true}), card("Bomber", 2, "common", "troop", 2, {evo: true}),
