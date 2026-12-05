@@ -7,17 +7,44 @@
   <title>Clash Royale Deck Organizer</title>
   <style>
     :root {
+      color-scheme: light;
       /* Change this one value to resize every deck slot. */
       --slot-width: 180px;
       --grid-gap: 1rem;
+      --page-background: #fafafa;
+      --panel-background: #fff;
+      --surface-background: #f7f7f7;
+      --text-color: #222;
+      --muted-text: #555;
+      --subtle-text: #999;
+      --border-color: #ddd;
+      --control-color: #bbb;
+      --link-color: #4338ca;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page-background: #111827;
+      --panel-background: #1f2937;
+      --surface-background: #172033;
+      --text-color: #e5e7eb;
+      --muted-text: #cbd5e1;
+      --subtle-text: #94a3b8;
+      --border-color: #475569;
+      --control-color: #64748b;
+      --link-color: #a5b4fc;
     }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       margin: 0;
       padding: 2rem;
-      background: #fafafa;
-      color: #222;
+      background: var(--page-background);
+      color: var(--text-color);
+    }
+
+    a {
+      color: var(--link-color);
     }
 
     h1 {
@@ -29,9 +56,9 @@
       width: fit-content;
       margin: 0 auto 2rem;
       padding: 1.5rem;
-      background: #fff;
+      background: var(--panel-background);
       border-radius: 8px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     }
 
     .grid {
@@ -61,9 +88,9 @@
     }
 
     .slot {
-      --rarity: #ddd;
-      --slot-border: #ddd;
-      --slot-background: #fff;
+      --rarity: var(--text-color);
+      --slot-border: var(--border-color);
+      --slot-background: var(--panel-background);
       border: 2px solid var(--slot-border);
       border-radius: 6px;
       padding: 0.75rem;
@@ -85,13 +112,13 @@
       width: 100%;
       aspect-ratio: 5 / 6;
       border-radius: 6px;
-      border: 1px dashed #ccc;
-      background: #f7f7f7;
+      border: 1px dashed var(--control-color);
+      background: var(--surface-background);
       margin-bottom: 0.5rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #999;
+      color: var(--subtle-text);
       font-size: 0.75rem;
       box-sizing: border-box;
     }
@@ -101,10 +128,11 @@
       width: 100%;
       box-sizing: border-box;
       padding: 0.25rem;
-      border: 1px solid #ccc;
+      border: 1px solid var(--control-color);
       border-radius: 6px;
       font: 0.75rem;
-      background: #fff;
+      background: var(--panel-background);
+      color: var(--text-color);
     }
 
     .info {
@@ -128,9 +156,9 @@
 
     .elixir::before {
       content: "";
-      width: 1rem;
-      height: 1rem;
-      flex: 0 0 1rem;
+      width: 1em;
+      height: 1em;
+      flex: 0 0 1em;
       background: url("Elixir.svg") center / contain no-repeat;
     }
 
@@ -148,8 +176,8 @@
     .row {
       margin-top: 0.5rem;
       text-align: left;
-      font-size: 0.875rem;
-      color: #555;
+      font-size: 0.75rem;
+      color: var(--muted-text);
     }
 
     .row>label {
@@ -208,9 +236,9 @@
     .checks-panel {
       flex: 0 0 220px;
       padding: 1rem;
-      border: 1px solid #ddd;
+      border: 1px solid var(--border-color);
       border-radius: 6px;
-      background: #f7f7f7;
+      background: var(--surface-background);
       box-sizing: border-box;
     }
 
@@ -233,48 +261,96 @@
     }
 
     .organize-actions {
+      width: 100%;
       margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .deck-navigation-actions {
+      width: 50%;
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 0.625rem;
+      gap: 0.5rem;
+      box-sizing: border-box;
     }
 
     .organize-actions button {
-      width: 8rem;
-      padding: 0.625rem 1.25rem;
-      border: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25em;
+      padding: 0.75rem 0.75rem;
+      border: 1px solid var(--control-color);
       border-radius: 6px;
-      background: #4f46e5;
-      color: #fff;
+      background: var(--panel-background);
+      color: var(--text-color);
       font: inherit;
       font-weight: 600;
       cursor: pointer;
+      box-sizing: border-box;
     }
 
-    .organize-actions button:hover {
-      background: #4338ca;
+    .button-icon {
+      width: 1em;
+      height: 1em;
+      flex: 0 0 1em;
+      display: block;
+      background-color: currentColor;
+      -webkit-mask-position: center;
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-size: contain;
+      mask-position: center;
+      mask-repeat: no-repeat;
+      mask-size: contain;
+    }
+
+    .refresh-icon {
+      -webkit-mask-image: url("refresh-svgrepo-com.svg");
+      mask-image: url("refresh-svgrepo-com.svg");
+    }
+
+    .external-link-icon {
+      -webkit-mask-image: url("external-link-svgrepo-com.svg");
+      mask-image: url("external-link-svgrepo-com.svg");
+    }
+
+    #organize {
+      width: 50%;
+      border-color: var(--text-color);
+      background: var(--text-color);
+      color: var(--panel-background);
+    }
+
+    .deck-navigation-actions button {
+      width: auto;
+      flex: 1 1 8rem;
+    }
+
+    .deck-navigation-actions button:hover {
+      background: var(--surface-background);
+    }
+
+    #organize:hover {
+      border-color: var(--muted-text);
+      background: var(--muted-text);
     }
 
     .organize-actions button:focus-visible {
-      outline: 3px solid rgba(79, 70, 229, 0.3);
+      outline: 3px solid var(--control-color);
       outline-offset: 2px;
-    }
-
-    .copy-status {
-      flex-basis: 100%;
-      min-height: 1.25em;
-      color: #555;
-      font-size: 0.75rem;
-      text-align: center;
     }
 
     .results {
       margin-top: 1rem;
       padding: 1rem;
       border-radius: 6px;
-      background: #f7f7f7;
-      color: #222;
+      background: var(--surface-background);
+      color: var(--text-color);
       font-size: 0.75rem;
       line-height: 1.5;
     }
@@ -301,9 +377,9 @@
       align-items: center;
       gap: 0.75rem;
       padding: 0.5rem;
-      border: 1px solid #ddd;
+      border: 1px solid var(--border-color);
       border-radius: 6px;
-      background: #fff;
+      background: var(--panel-background);
     }
 
     .result-order {
@@ -316,18 +392,18 @@
 
     .view-result {
       flex: 0 0 auto;
-      padding: 0.5rem 0.75rem;
-      border: 1px solid #4f46e5;
+      padding: 0.375rem 0.75rem;
+      border: 1px solid var(--control-color);
       border-radius: 6px;
-      background: #fff;
-      color: #4338ca;
+      background: var(--panel-background);
+      color: var(--text-color);
       font: inherit;
       font-weight: 600;
       cursor: pointer;
     }
 
     .view-result:hover {
-      background: #eef2ff;
+      background: var(--surface-background);
     }
 
     .results-pagination {
@@ -340,23 +416,59 @@
 
     .results-pagination button {
       padding: 0.375rem 0.75rem;
-      border: 1px solid #4f46e5;
+      border: 1px solid var(--control-color);
       border-radius: 6px;
-      background: #fff;
-      color: #4338ca;
+      background: var(--panel-background);
+      color: var(--text-color);
       font: inherit;
       font-weight: 600;
       cursor: pointer;
     }
 
     .results-pagination button:hover:not(:disabled) {
-      background: #eef2ff;
+      background: var(--surface-background);
     }
 
     .results-pagination button:disabled {
-      border-color: #bbb;
-      color: #999;
+      border-color: var(--border-color);
+      color: var(--subtle-text);
       cursor: default;
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--panel-background);
+      color: var(--text-color);
+      font: inherit;
+      line-height: 1;
+      cursor: pointer;
+      box-sizing: border-box;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .theme-toggle:hover {
+      background: var(--surface-background);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 3px solid rgba(79, 70, 229, 0.3);
+      outline-offset: 2px;
+    }
+
+    .theme-toggle-icon {
+      width: 1em;
+      height: 1em;
+      display: grid;
+      place-items: center;
     }
 
     @media (max-width: 1100px) {
@@ -370,6 +482,22 @@
       }
     }
 
+    @media (max-width: 550px) {
+      #organize,
+      .deck-navigation-actions {
+        width: 100%;
+      }
+
+      .deck-navigation-actions {
+        flex-direction: column;
+      }
+
+      .deck-navigation-actions button {
+        width: 100%;
+        flex: 0 0 auto;
+      }
+    }
+
     .summary {
       text-align: center;
       margin-top: 1rem;
@@ -378,6 +506,11 @@
 </head>
 
 <body>
+
+  <button type="button" class="theme-toggle" id="theme-toggle"
+    aria-label="Enable dark mode" aria-pressed="false" title="Enable dark mode">
+    <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+  </button>
 
   <h1>Clash Royale Deck Organizer</h1>
 
@@ -388,8 +521,14 @@
         <div class="summary">Average elixir: <strong id="avg">–</strong></div>
         <div class="organize-actions">
           <button type="button" id="organize">Organize</button>
-          <button type="button" id="copy-deck">Copy Deck</button>
-          <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+          <div class="deck-navigation-actions">
+            <button type="button" id="refresh-deck">
+              Refresh <span class="button-icon refresh-icon" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="royaleapi-deck">
+              RoyaleAPI <span class="button-icon external-link-icon" aria-hidden="true"></span>
+            </button>
+          </div>
         </div>
         <div class="results" id="results" aria-live="polite"></div>
       </div>
@@ -398,6 +537,7 @@
         <h2 id="checks-heading">Features to check</h2>
         <label class="check-option"><input type="checkbox" data-check="elixir" checked> Elixir</label>
         <label class="check-option"><input type="checkbox" data-check="rarity" checked> Rarity</label>
+        <label class="check-option"><input type="checkbox" data-check="type" checked> Type</label>
         <label class="check-option"><input type="checkbox" data-check="compareRareChampion"> Compare Rares/Champions</label>
         <label class="check-option"><input type="checkbox" data-check="compareEvoEpic"> Compare Evos/Epics</label>
         <label class="check-option"><input type="checkbox" data-check="compareHeroRare"> Compare Heroes/Rares</label>
@@ -426,7 +566,7 @@
     const MAX_STORED_RESULTS = 100;
     const DEFAULT_DECK = [
       "princess-ev1", "goblins-hero", "mighty-miner", "the-log",
-      "goblin-barrel", "rocket", "bomb-tower", "goblin-curse"
+      "goblin-barrel", "rocket", "bomb-tower", "rage"
     ].join(",");
 
     const RARITY_COLORS = {
@@ -437,6 +577,44 @@
     const RARITY_MIN_LEVELS = {
       common: 1, rare: 3, epic: 6, legendary: 9, champion: 11
     };
+
+    const THEME_STORAGE_KEY = "deck-organizer-theme";
+
+    function getStoredTheme() {
+      try {
+        return localStorage.getItem(THEME_STORAGE_KEY);
+      } catch {
+        return null;
+      }
+    }
+
+    function storeTheme(theme) {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch {
+        // The theme still works when storage is unavailable.
+      }
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === "dark";
+      const toggle = document.getElementById("theme-toggle");
+      document.documentElement.dataset.theme = isDark ? "dark" : "light";
+      toggle.setAttribute("aria-pressed", String(isDark));
+      toggle.setAttribute("aria-label", isDark ? "Enable light mode" : "Enable dark mode");
+      toggle.title = isDark ? "Enable light mode" : "Enable dark mode";
+      toggle.querySelector(".theme-toggle-icon").textContent = isDark ? "☀" : "☾";
+    }
+
+    const initialTheme = getStoredTheme() ||
+      (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    applyTheme(initialTheme);
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(nextTheme);
+      storeTheme(nextTheme);
+    });
 
     // Each group is [diagonal neighbor, first adjacent neighbor, second adjacent neighbor].
     const CHECK_MAP = new Map([
@@ -450,56 +628,56 @@
     const EVO_SLOTS = new Set([0, 2]);
     const HERO_SLOTS = new Set([1, 2]);
 
-    const card = (name, elixir, rarity, starlevel, extras = {}) =>
-      ({ name, elixir, rarity, starlevel, evo: false, hero: false, ...extras });
+    const card = (name, elixir, rarity, type, starlevel, extras = {}) =>
+      ({ name, elixir, rarity, type, starlevel, evo: false, hero: false, ...extras });
 
     const CARDS = [
       // ---- Troops ----
-      card("Archer Queen", 5, "champion", 0, {hero: true, singlegirl: true}), card("Archers", 3, "common", 2, {evo: true, singlegirl: true}), card("Baby Dragon", 4, "epic", 2, {evo: true}),
-      card("Balloon", 5, "epic", 3, {hero: true}), card("Bandit", 3, "legendary", 1, {singlegirl: true}), card("Barbarians", 5, "common", 2, {evo: true}),
-      card("Bats", 2, "common", 2, {evo: true}), card("Battle Healer", 4, "rare", 1, {singlegirl: true}), card("Battle Ram", 4, "rare", 2, {evo: true}),
-      card("Berserker", 2, "common", 1, {hero: true, singlegirl: true}), card("Bomber", 2, "common", 2, {evo: true}),
-      card("Boss Bandit", 6, "champion", 0, {hero: true, singlegirl: true}), card("Bowler", 5, "epic", 2, {hero: true}), card("Cannon Cart", 5, "epic", 3),
-      card("Dark Prince", 4, "epic", 1, {hero: true}), card("Dart Goblin", 3, "rare", 2, {evo: true}), card("Electro Dragon", 5, "epic", 1, {evo: true}),
-      card("Electro Giant", 7, "epic", 1, {evo: true}), card("Electro Spirit", 1, "common", 1), card("Electro Wizard", 4, "legendary", 1, {hero: true}),
-      card("Elite Barbarians", 6, "common", 2, {evo: true}), card("Elixir Golem", 3, "rare", 1), card("Executioner", 5, "epic", 2, {evo: true}),
-      card("Fire Spirit", 1, "common", 1), card("Firecracker", 3, "common", 1, {evo: true, singlegirl: true}), card("Fisherman", 3, "legendary", 1),
-      card("Flying Machine", 4, "rare", 1), card("Furnace", 4, "rare", 1, {evo: true}), card("Giant", 5, "rare", 2, {evo: true, hero: true}), card("Giant Skeleton", 6, "epic", 3),
-      card("Goblin Demolisher", 4, "rare", 1), card("Goblin Gang", 3, "common", 3), card("Goblin Giant", 6, "epic", 3, {evo: true}),
-      card("Goblin Machine", 5, "legendary", 1), card("Goblins", 2, "common", 3, {hero: true}), card("Goblinstein", 5, "champion", 0, {hero: true}),
-      card("Golden Knight", 4, "champion", 0, {hero: true}), card("Golem", 8, "epic", 2), card("Guards", 3, "epic", 2), card("Heal Spirit", 1, "rare", 1),
-      card("Hog Rider", 4, "rare", 3), card("Hunter", 4, "epic", 3, {evo: true}), card("Ice Golem", 2, "rare", 1, {hero: true}),
-      card("Ice Spirit", 1, "common", 1, {evo: true}), card("Ice Wizard", 3, "legendary", 1, {hero: true}), card("Inferno Dragon", 4, "legendary", 3, {evo: true}),
-      card("Knight", 3, "common", 3, {evo: true, hero: true}), card("Lava Hound", 7, "legendary", 2), card("Little Prince", 3, "champion", 0, {hero: true}),
-      card("Lumberjack", 4, "legendary", 1, {evo: true}), card("Magic Archer", 4, "legendary", 3, {hero: true}), card("Mega Knight", 7, "legendary", 2, {evo: true}),
-      card("Mega Minion", 3, "rare", 2, {hero: true}), card("Mighty Miner", 4, "champion", 0, {hero: true}), card("Mini P.E.K.K.A", 4, "rare", 2, {hero: true}),
-      card("Miner", 3, "legendary", 2), card("Minion Giant", 4, "rare", 1), card("Minion Horde", 5, "common", 3, {evo: true}), card("Minions", 3, "common", 3),
-      card("Monk", 5, "champion", 0, {hero: true}), card("Mother Witch", 4, "legendary", 3, {singlegirl: true}), card("Musketeer", 4, "rare", 2, {evo: true, hero: true, singlegirl: true}),
-      card("Night Witch", 4, "legendary", 2, {singlegirl: true}), card("P.E.K.K.A", 7, "epic", 2, {evo: true}), card("Phoenix", 4, "legendary", 1),
-      card("Prince", 5, "epic", 1), card("Princess", 3, "legendary", 1, {evo: true, singlegirl: true}), card("Ram Rider", 5, "legendary", 1, {singlegirl: true}),
-      card("Rascals", 5, "common", 2), card("Ronin", 5, "legendary", 1), card("Royal Ghost", 3, "legendary", 1, {evo: true}),
-      card("Royal Giant", 6, "common", 2, {evo: true}), card("Royal Hogs", 5, "rare", 2, {evo: true}), card("Royal Recruits", 7, "common", 2, {evo: true}),
-      card("Rune Giant", 4, "epic", 1, {singlegirl: true}), card("Skeleton Army", 3, "epic", 3, {evo: true}), card("Skeleton Barrel", 3, "common", 3, {evo: true}),
-      card("Skeleton Dragons", 4, "common", 1), card("Skeleton King", 4, "champion", 0, {hero: true}), card("Skeletons", 1, "common", 3, {evo: true}), card("Sparky", 6, "legendary", 1),
-      card("Spear Goblins", 2, "common", 3), card("Spirit Empress", 6, "legendary", 0, {singlegirl: true}), card("Suspicious Bush", 2, "rare", 1),
-      card("Three Musketeers", 9, "rare", 2), card("Valkyrie", 4, "rare", 2, {evo: true, hero: true, singlegirl: true}), card("Wall Breakers", 2, "epic", 3, {evo: true}),
-      card("Witch", 5, "epic", 2, {evo: true, singlegirl: true}), card("Wizard", 5, "rare", 2, {evo: true, hero: true}), card("Zappies", 4, "rare", 2),
+      card("Archer Queen", 5, "champion", "troop", 0, {hero: true, singlegirl: true}), card("Archers", 3, "common", "troop", 2, {evo: true, singlegirl: true}), card("Baby Dragon", 4, "epic", "troop", 2, {evo: true}),
+      card("Balloon", 5, "epic", "troop", 3, {hero: true}), card("Bandit", 3, "legendary", "troop", 1, {singlegirl: true}), card("Barbarians", 5, "common", "troop", 2, {evo: true}),
+      card("Bats", 2, "common", "troop", 2, {evo: true}), card("Battle Healer", 4, "rare", "troop", 1, {singlegirl: true}), card("Battle Ram", 4, "rare", "troop", 2, {evo: true}),
+      card("Berserker", 2, "common", "troop", 1, {hero: true, singlegirl: true}), card("Bomber", 2, "common", "troop", 2, {evo: true}),
+      card("Boss Bandit", 6, "champion", "troop", 0, {hero: true, singlegirl: true}), card("Bowler", 5, "epic", "troop", 2, {hero: true}), card("Cannon Cart", 5, "epic", "troop", 3),
+      card("Dark Prince", 4, "epic", "troop", 1, {hero: true}), card("Dart Goblin", 3, "rare", "troop", 2, {evo: true}), card("Electro Dragon", 5, "epic", "troop", 1, {evo: true}),
+      card("Electro Giant", 7, "epic", "troop", 1, {evo: true}), card("Electro Spirit", 1, "common", "troop", 1), card("Electro Wizard", 4, "legendary", "troop", 1, {hero: true}),
+      card("Elite Barbarians", 6, "common", "troop", 2, {evo: true}), card("Elixir Golem", 3, "rare", "troop", 1), card("Executioner", 5, "epic", "troop", 2, {evo: true}),
+      card("Fire Spirit", 1, "common", "troop", 1), card("Firecracker", 3, "common", "troop", 1, {evo: true, singlegirl: true}), card("Fisherman", 3, "legendary", "troop", 1),
+      card("Flying Machine", 4, "rare", "troop", 1), card("Furnace", 4, "rare", "troop", 1, {evo: true}), card("Giant", 5, "rare", "troop", 2, {evo: true, hero: true}), card("Giant Skeleton", 6, "epic", "troop", 3),
+      card("Goblin Demolisher", 4, "rare", "troop", 1), card("Goblin Gang", 3, "common", "troop", 3), card("Goblin Giant", 6, "epic", "troop", 3, {evo: true}),
+      card("Goblin Machine", 5, "legendary", "troop", 1), card("Goblins", 2, "common", "troop", 3, {hero: true}), card("Goblinstein", 5, "champion", "troop", 0, {hero: true}),
+      card("Golden Knight", 4, "champion", "troop", 0, {hero: true}), card("Golem", 8, "epic", "troop", 2), card("Guards", 3, "epic", "troop", 2), card("Heal Spirit", 1, "rare", "troop", 1),
+      card("Hog Rider", 4, "rare", "troop", 3), card("Hunter", 4, "epic", "troop", 3, {evo: true}), card("Ice Golem", 2, "rare", "troop", 1, {hero: true}),
+      card("Ice Spirit", 1, "common", "troop", 1, {evo: true}), card("Ice Wizard", 3, "legendary", "troop", 1, {hero: true}), card("Inferno Dragon", 4, "legendary", "troop", 3, {evo: true}),
+      card("Knight", 3, "common", "troop", 3, {evo: true, hero: true}), card("Lava Hound", 7, "legendary", "troop", 2), card("Little Prince", 3, "champion", "troop", 0, {hero: true}),
+      card("Lumberjack", 4, "legendary", "troop", 1, {evo: true}), card("Magic Archer", 4, "legendary", "troop", 3, {hero: true}), card("Mega Knight", 7, "legendary", "troop", 2, {evo: true}),
+      card("Mega Minion", 3, "rare", "troop", 2, {hero: true}), card("Mighty Miner", 4, "champion", "troop", 0, {hero: true}), card("Mini P.E.K.K.A", 4, "rare", "troop", 2, {hero: true}),
+      card("Miner", 3, "legendary", "troop", 2), card("Minion Giant", 4, "rare", "troop", 1), card("Minion Horde", 5, "common", "troop", 3, {evo: true}), card("Minions", 3, "common", "troop", 3),
+      card("Monk", 5, "champion", "troop", 0, {hero: true}), card("Mother Witch", 4, "legendary", "troop", 3, {singlegirl: true}), card("Musketeer", 4, "rare", "troop", 2, {evo: true, hero: true, singlegirl: true}),
+      card("Night Witch", 4, "legendary", "troop", 2, {singlegirl: true}), card("P.E.K.K.A", 7, "epic", "troop", 2, {evo: true}), card("Phoenix", 4, "legendary", "troop", 1),
+      card("Prince", 5, "epic", "troop", 1), card("Princess", 3, "legendary", "troop", 1, {evo: true, singlegirl: true}), card("Ram Rider", 5, "legendary", "troop", 1, {singlegirl: true}),
+      card("Rascals", 5, "common", "troop", 2), card("Ronin", 5, "legendary", "troop", 1), card("Royal Ghost", 3, "legendary", "troop", 1, {evo: true}),
+      card("Royal Giant", 6, "common", "troop", 2, {evo: true}), card("Royal Hogs", 5, "rare", "troop", 2, {evo: true}), card("Royal Recruits", 7, "common", "troop", 2, {evo: true}),
+      card("Rune Giant", 4, "epic", "troop", 1, {singlegirl: true}), card("Skeleton Army", 3, "epic", "troop", 3, {evo: true}), card("Skeleton Barrel", 3, "common", "troop", 3, {evo: true}),
+      card("Skeleton Dragons", 4, "common", "troop", 1), card("Skeleton King", 4, "champion", "troop", 0, {hero: true}), card("Skeletons", 1, "common", "troop", 3, {evo: true}), card("Sparky", 6, "legendary", "troop", 1),
+      card("Spear Goblins", 2, "common", "troop", 3), card("Spirit Empress", 6, "legendary", "troop", 0, {singlegirl: true}), card("Suspicious Bush", 2, "rare", "troop", 1),
+      card("Three Musketeers", 9, "rare", "troop", 2), card("Valkyrie", 4, "rare", "troop", 2, {evo: true, hero: true, singlegirl: true}), card("Wall Breakers", 2, "epic", "troop", 3, {evo: true}),
+      card("Witch", 5, "epic", "troop", 2, {evo: true, singlegirl: true}), card("Wizard", 5, "rare", "troop", 2, {evo: true, hero: true}), card("Zappies", 4, "rare", "troop", 2),
 
       // ---- Spells ----
-      card("Arrows", 3, "common", 3), card("Barbarian Barrel", 2, "epic", 2, {hero: true}), card("Clone", 3, "epic", 1),
-      card("Earthquake", 3, "rare", 3), card("Fireball", 4, "rare", 2), card("Freeze", 4, "epic", 1),
-      card("Giant Snowball", 2, "common", 1, {evo: true}), card("Goblin Barrel", 3, "epic", 3, {evo: true}), card("Goblin Curse", 2, "epic", 1),
-      card("Graveyard", 5, "legendary", 3), card("Lightning", 6, "epic", 1),
-      card("Mirror", 0, "epic", 3, {mirror: true, evo: true}), card("Poison", 4, "epic", 1), card("Rage", 2, "epic", 1),
-      card("Rocket", 6, "rare", 3), card("Royal Delivery", 3, "common", 1), card("The Log", 2, "legendary", 1),
-      card("Tornado", 3, "epic", 1), card("Void", 3, "epic", 1), card("Vines", 3, "epic", 1), card("Zap", 2, "common", 1, {evo: true}),
+      card("Arrows", 3, "common", "spell", 3), card("Barbarian Barrel", 2, "epic", "spell", 2, {hero: true}), card("Clone", 3, "epic", "spell", 1),
+      card("Earthquake", 3, "rare", "spell", 3), card("Fireball", 4, "rare", "spell", 2), card("Freeze", 4, "epic", "spell", 1),
+      card("Giant Snowball", 2, "common", "spell", 1, {evo: true}), card("Goblin Barrel", 3, "epic", "spell", 3, {evo: true}), card("Goblin Curse", 2, "epic", "spell", 1),
+      card("Graveyard", 5, "legendary", "spell", 3), card("Lightning", 6, "epic", "spell", 1),
+      card("Mirror", 0, "epic", "spell", 3, {mirror: true, evo: true}), card("Poison", 4, "epic", "spell", 1), card("Rage", 2, "epic", "spell", 1),
+      card("Rocket", 6, "rare", "spell", 3), card("Royal Delivery", 3, "common", "spell", 1), card("The Log", 2, "legendary", "spell", 1),
+      card("Tornado", 3, "epic", "spell", 1), card("Void", 3, "epic", "spell", 1), card("Vines", 3, "epic", "spell", 1), card("Zap", 2, "common", "spell", 1, {evo: true}),
 
       // ---- Buildings ----
-      card("Barbarian Hut", 6, "rare", 2), card("Bomb Tower", 4, "rare", 1), card("Cannon", 3, "common", 3, {evo: true}),
-      card("Elixir Collector", 6, "rare", 1), card("Goblin Cage", 4, "rare", 3, {evo: true}),
-      card("Goblin Drill", 4, "epic", 1, {evo: true}), card("Goblin Hut", 4, "rare", 3), card("Inferno Tower", 5, "rare", 2),
-      card("Mortar", 4, "common", 2, {evo: true}), card("Tesla", 4, "common", 2, {evo: true}), card("Tombstone", 3, "rare", 2, {hero: true}),
-      card("X-Bow", 6, "epic", 3),
+      card("Barbarian Hut", 6, "rare", "building", 2), card("Bomb Tower", 4, "rare", "building", 1), card("Cannon", 3, "common", "building", 3, {evo: true}),
+      card("Elixir Collector", 6, "rare", "building", 1), card("Goblin Cage", 4, "rare", "building", 3, {evo: true}),
+      card("Goblin Drill", 4, "epic", "building", 1, {evo: true}), card("Goblin Hut", 4, "rare", "building", 3), card("Inferno Tower", 5, "rare", "building", 2),
+      card("Mortar", 4, "common", "building", 2, {evo: true}), card("Tesla", 4, "common", "building", 2, {evo: true}), card("Tombstone", 3, "rare", "building", 2, {hero: true}),
+      card("X-Bow", 6, "epic", "building", 3),
     ].sort((a, b) => a.name.localeCompare(b.name));
 
     // ====== BUILD THE 8 SLOTS ======
@@ -601,7 +779,7 @@
         const currentStarLevel = Number(starOptions.querySelector("input:checked")?.value || 0);
         slot.style.setProperty(
           "--slot-border",
-          currentStarLevel > 0 ? "#fad96a" : "#ddd"
+          currentStarLevel > 0 ? "#fad96a" : "var(--border-color)"
         );
       };
 
@@ -664,9 +842,9 @@
           img.style.display = "none";
           placeholder.style.display = "flex"; placeholder.textContent = `Slot ${i + 1}`;
           elixir.textContent = ""; rarity.textContent = "";
-          slot.style.setProperty("--rarity", "#ddd");
-          slot.style.setProperty("--slot-background", "#fff");
-          slot.style.setProperty("--slot-border", "#ddd");
+          slot.style.setProperty("--rarity", "var(--text-color)");
+          slot.style.removeProperty("--slot-background");
+          slot.style.setProperty("--slot-border", "var(--border-color)");
           starOptions.replaceChildren();
           stars.classList.remove("show");
           updateSpecialOptions(null);
@@ -675,7 +853,7 @@
         } else {
           elixir.textContent = c.mirror ? "+1" : c.elixir;
           rarity.textContent = c.rarity;
-          const rarityColor = RARITY_COLORS[c.rarity] || "#ddd";
+          const rarityColor = RARITY_COLORS[c.rarity] || "var(--text-color)";
           slot.style.setProperty("--rarity", rarityColor);
           slot.style.setProperty("--slot-background", hexToRgba(rarityColor, 0.1));
           updateStarOptions(c.starlevel);
@@ -853,6 +1031,7 @@
       const attributeChecks = [
         ["elixir", card => card.elixir],
         ["rarity", card => card.rarity],
+        ["type", card => card.type],
         ["starLevel", card => card.starlevel],
         ["currStarLevel", card => card.currStarLevel],
         ["level", card => card.level]
@@ -1098,49 +1277,21 @@
 
     function formatDeckString(deck) {
       return deck.map(card => {
+        if (!card) return "";
         const suffix = card.evoActive ? "-ev1" :
           card.heroActive && card.rarity !== "champion" ? "-hero" : "";
         return slug(card.name) + suffix;
       }).join(",");
     }
 
-    async function copyText(text) {
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(text);
-          return;
-        } catch (error) {
-          // Local files and non-secure pages may need the fallback below.
-        }
-      }
+    document.getElementById("refresh-deck").addEventListener("click", () => {
+      const deckString = formatDeckString(getDeckFromInputs());
+      window.location.search = `?deck=${deckString}`;
+    });
 
-      const textArea = document.createElement("textarea");
-      textArea.value = text;
-      textArea.setAttribute("readonly", "");
-      textArea.style.position = "fixed";
-      textArea.style.opacity = "0";
-      document.body.appendChild(textArea);
-      textArea.select();
-      const copied = document.execCommand("copy");
-      textArea.remove();
-      if (!copied) throw new Error("Clipboard access was denied.");
-    }
-
-    document.getElementById("copy-deck").addEventListener("click", async () => {
-      const deck = getDeckFromInputs();
-      const status = document.getElementById("copy-status");
-
-      if (deck.some(card => !card)) {
-        status.textContent = "Select a card in all 8 slots before copying.";
-        return;
-      }
-
-      try {
-        await copyText(formatDeckString(deck));
-        status.textContent = "Deck string copied.";
-      } catch (error) {
-        status.textContent = "Could not copy the deck string.";
-      }
+    document.getElementById("royaleapi-deck").addEventListener("click", () => {
+      const deckString = formatDeckString(getDeckFromInputs());
+      window.location.assign(`https://royaleapi.com/decks/stats/${deckString}`);
     });
 
     document.getElementById("organize").addEventListener("click", () => {
