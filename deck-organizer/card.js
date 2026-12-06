@@ -1,5 +1,5 @@
 export const DEFAULT_DECK = [
-    "princess-ev1", "goblins-hero", "mighty-miner", "bomb-tower",
+    "princess-ev1", "goblins-hero", "archer-queen", "bomb-tower",
     "rocket", "rage", "goblin-barrel", "the-log"
 ].join(",");
 

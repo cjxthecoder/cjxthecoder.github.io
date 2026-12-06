@@ -10,6 +10,7 @@ import { hexToRgba } from "./utils.js";
 export class CardSlot {
       constructor(index, container, { onChange = () => {} } = {}) {
         this.index = index;
+        this.role = ["evo", "hero", "wild"][index] || "normal";
         this.onChange = onChange;
         this.element = document.createElement("div");
         this.element.className = "slot";
@@ -68,6 +69,7 @@ export class CardSlot {
         this.specialOptions.addEventListener("change", () => {
           const card = CARDS[this.select.value];
           if (card) this.updateImage(card);
+          this.onChange(this);
         });
         this.level.addEventListener("change", () => this.clampLevel());
       }
@@ -75,26 +77,36 @@ export class CardSlot {
       getFeatures(baseCard) {
         const specialChoice = this.special.querySelector("input:checked")?.value;
         const specialMode = this.special.dataset.mode;
-        const savedEvoActive = this.element.dataset.evoActive === "true";
-        const savedHeroActive = this.element.dataset.heroActive === "true";
 
         const evoActive =
           (specialMode === "evo" && specialChoice === "yes") ||
-          (specialMode === "evo/hero" && specialChoice === "evo") ||
-          (!specialChoice && savedEvoActive);
+          (specialMode === "evo/hero" && specialChoice === "evo");
         const heroActive = baseCard.rarity === "champion" ||
           (specialMode === "hero" && specialChoice === "yes") ||
-          (specialMode === "evo/hero" && specialChoice === "hero") ||
-          (!specialChoice && savedHeroActive);
+          (specialMode === "evo/hero" && specialChoice === "hero");
 
         return { evoActive, heroActive };
       }
 
       updateImage(card) {
         const features = this.getFeatures(card);
+        const requestedPath = getCardImagePath(card, features);
+        const fallbackPath = getCardImagePath(card, {
+          evoActive: false,
+          heroActive: false
+        });
+
         this.img.alt = `${card.name}${features.evoActive ? " Evolution" :
           features.heroActive && card.rarity !== "champion" ? " Hero" : ""}`;
-        this.img.src = getCardImagePath(card, features);
+        this.img.onerror = () => {
+          if (requestedPath !== fallbackPath && this.img.getAttribute("src") !== fallbackPath) {
+            this.img.src = fallbackPath;
+          } else {
+            this.img.style.display = "none";
+          }
+        };
+        this.img.style.display = "block";
+        this.img.src = requestedPath;
       }
 
       getDeckCard() {
@@ -142,7 +154,7 @@ export class CardSlot {
         this.special.classList.add("show");
       }
 
-      updateSpecialOptions(card) {
+      updateSpecialOptions(card, preferredFeatures = {}) {
         this.specialOptions.replaceChildren();
         this.specialLabel.textContent = "";
         delete this.special.dataset.mode;
@@ -153,17 +165,50 @@ export class CardSlot {
         const canEvolve = card.evo;
         const canBeHero = card.hero && card.rarity !== "champion";
 
-        if (this.index === 0 && canEvolve) {
-          this.showSpecialOptions("Evo", ["Yes", "No"], "No");
-        } else if (this.index === 1 && canBeHero) {
-          this.showSpecialOptions("Hero", ["Yes", "No"], "No");
-        } else if (this.index === 2 && canEvolve && canBeHero) {
-          this.showSpecialOptions("Evo/Hero", ["Evo", "Hero", "Neither"], "Neither");
-        } else if (this.index === 2 && canEvolve) {
-          this.showSpecialOptions("Evo", ["Yes", "No"], "No");
-        } else if (this.index === 2 && canBeHero) {
-          this.showSpecialOptions("Hero", ["Yes", "No"], "No");
+        if (this.role === "evo" && canEvolve) {
+          this.showSpecialOptions(
+            "Evo",
+            ["Yes", "No"],
+            preferredFeatures.evoActive ? "Yes" : "No"
+          );
+        } else if (this.role === "hero" && canBeHero) {
+          this.showSpecialOptions(
+            "Hero",
+            ["Yes", "No"],
+            preferredFeatures.heroActive ? "Yes" : "No"
+          );
+        } else if (this.role === "wild" && canEvolve && canBeHero) {
+          const defaultChoice = preferredFeatures.evoActive
+            ? "Evo"
+            : preferredFeatures.heroActive ? "Hero" : "Neither";
+          this.showSpecialOptions(
+            "Evo/Hero",
+            ["Evo", "Hero", "Neither"],
+            defaultChoice
+          );
+        } else if (this.role === "wild" && canEvolve) {
+          this.showSpecialOptions(
+            "Evo",
+            ["Yes", "No"],
+            preferredFeatures.evoActive ? "Yes" : "No"
+          );
+        } else if (this.role === "wild" && canBeHero) {
+          this.showSpecialOptions(
+            "Hero",
+            ["Yes", "No"],
+            preferredFeatures.heroActive ? "Yes" : "No"
+          );
         }
+      }
+
+      setRole(role) {
+        if (this.role === role) return;
+
+        const card = CARDS[this.select.value];
+        const currentFeatures = card ? this.getFeatures(card) : {};
+        this.role = role;
+        this.updateSpecialOptions(card, currentFeatures);
+        if (card) this.updateImage(card);
       }
 
       updateLevelMinimum(minLevel) {
@@ -182,8 +227,6 @@ export class CardSlot {
 
       syncFromSelection() {
         const card = CARDS[this.select.value];
-        delete this.element.dataset.evoActive;
-        delete this.element.dataset.heroActive;
 
         if (!card) {
           this.img.style.display = "none";
@@ -211,11 +254,10 @@ export class CardSlot {
           this.placeholder.textContent = card.name;
           this.placeholder.style.display = "none";
           this.img.style.display = "block";
-          this.img.onerror = () => { this.img.style.display = "none"; };
           this.updateImage(card);
         }
 
-        this.onChange();
+        this.onChange(this);
       }
     }
     

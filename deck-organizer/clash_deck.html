@@ -616,16 +616,61 @@
       [3, [[6, 2, 7]]]
     ]);
 
-    // Zero-based versions of UI slots 1/3 for Evo and 2/3 for Hero.
+    // Default zero-based placement: UI slots 1/3 for Evo and 2/3 for Hero.
     const EVO_SLOTS = new Set([0, 2]);
+    const EVOLVED_CHAMPION_EVO_SLOTS = new Set([1, 2]);
     const HERO_SLOTS = new Set([1, 2]);
+    const SLOT_RENDER_ORDER = [2, 0, 1, 3, 4, 5, 6, 7];
 
     // ====== BUILD THE 8 SLOTS ======
     const grid = document.getElementById("grid");
 
     const slots = [];
     for (let i = 0; i < 8; i++) {
-      slots.push(new CardSlot(i, grid, { onChange: updateAverage }));
+      slots.push(new CardSlot(i, grid, { onChange: handleSlotChange }));
+    }
+
+    function usesEvolvedChampionLayout() {
+      const thirdSlot = slots[2];
+      const card = CARDS[thirdSlot.select.value];
+      return Boolean(
+        card?.rarity === "champion" &&
+        card.evo &&
+        thirdSlot.getFeatures(card).evoActive
+      );
+    }
+
+    function updateSlotRoles() {
+      const evolvedChampionLayout = usesEvolvedChampionLayout();
+      slots[0].setRole(evolvedChampionLayout ? "normal" : "evo");
+      slots[1].setRole(evolvedChampionLayout ? "wild" : "hero");
+    }
+
+    function handleSlotChange() {
+      updateSlotRoles();
+      updateAverage();
+    }
+
+    function applyFeatureChoice(slot, feature) {
+      if (!feature) return;
+
+      const mode = slot.special.dataset.mode;
+      let featureValue = null;
+
+      if (feature === "evo") {
+        featureValue = mode === "evo" ? "yes" : mode === "evo/hero" ? "evo" : null;
+      } else if (feature === "hero") {
+        featureValue = mode === "hero" ? "yes" : mode === "evo/hero" ? "hero" : null;
+      }
+
+      const featureOption = featureValue
+        ? slot.special.querySelector(`input[value="${featureValue}"]`)
+        : null;
+
+      if (featureOption) {
+        featureOption.checked = true;
+        featureOption.dispatchEvent(new Event("change", { bubbles: true }));
+      }
     }
 
     function loadDeckFromUrl() {
@@ -635,15 +680,19 @@
         (window.location.search === "" ? DEFAULT_DECK : null);
       if (!deckParameter) return;
 
-      const tokens = deckParameter.split(",").slice(0, 8);
+      const parsedTokens = deckParameter
+        .split(",")
+        .slice(0, 8)
+        .map(parseDeckUrlToken);
 
-      tokens.forEach((token, index) => {
-        const parsed = parseDeckUrlToken(token);
+      // Slot 3 controls the capabilities of slots 1 and 2, so render it first.
+      SLOT_RENDER_ORDER.forEach(index => {
+        const parsed = parsedTokens[index];
         if (!parsed) return;
 
         const { card, feature } = parsed;
-        if (feature === "evo" && (!card.evo || !EVO_SLOTS.has(index))) return;
-        if (feature === "hero" && (!card.hero || !HERO_SLOTS.has(index))) return;
+        if (feature === "evo" && !card.evo) return;
+        if (feature === "hero" && !card.hero) return;
 
         const slot = slots[index];
         const select = slot.select;
@@ -654,31 +703,9 @@
 
         select.value = String(cardIndex);
         select.dispatchEvent(new Event("change"));
-
-        if (!feature) return;
-
-        const special = slot.special;
-        const mode = special.dataset.mode;
-        let featureValue = null;
-
-        if (feature === "evo") {
-          featureValue = mode === "evo" ? "yes" : mode === "evo/hero" ? "evo" : null;
-        } else if (feature === "hero") {
-          featureValue = mode === "hero" ? "yes" : mode === "evo/hero" ? "hero" : null;
-        }
-
-        const featureOption = featureValue
-          ? special.querySelector(`input[value="${featureValue}"]`)
-          : null;
-
-        if (featureOption) {
-          featureOption.checked = true;
-          featureOption.dispatchEvent(new Event("change", { bubbles: true }));
-        } else {
-          // Treat unsupported feature suffixes like invalid card names.
-          select.value = "";
-          select.dispatchEvent(new Event("change"));
-        }
+        // Unsupported placement suffixes are normalized to the base card. This
+        // matters when an evolved champion makes slot 1 a normal slot.
+        applyFeatureChoice(slot, feature);
       });
     }
 
@@ -816,10 +843,18 @@
         }
       }
 
+      // An evolved champion in slot 3 moves the other Evo-capable position
+      // from slot 1 to slot 2, making slot 2 wild and slot 1 normal.
+      const evolvedChampionLayout =
+        deck[2].rarity === "champion" && deck[2].evo && deck[2].evoActive;
+      const allowedEvoSlots = evolvedChampionLayout
+        ? EVOLVED_CHAMPION_EVO_SLOTS
+        : EVO_SLOTS;
+
       // Active Evos and Heroes always enforce their placement rules. If the
       // user selected none, these checks do not restrict the ordering.
       for (let i = 0; i < deck.length; i++) {
-        if (deck[i].evoActive && !EVO_SLOTS.has(i)) return false;
+        if (deck[i].evoActive && !allowedEvoSlots.has(i)) return false;
         if (deck[i].heroActive && !HERO_SLOTS.has(i)) return false;
       }
       
@@ -865,7 +900,10 @@
     }
 
     function applyDeckOrdering(deck) {
-      deck.forEach((card, index) => {
+      // Slot 3 establishes whether slot 2 is wild before either dependent
+      // slot is rendered.
+      SLOT_RENDER_ORDER.forEach(index => {
+        const card = deck[index];
         const slot = slots[index];
         const select = slot.select;
         const cardIndex = CARDS.findIndex(candidate => candidate.name === card.name);
@@ -885,28 +923,10 @@
           starOption.dispatchEvent(new Event("change", { bubbles: true }));
         }
 
-        const special = slot.special;
-        let specialValue;
-        if (special.dataset.mode === "evo/hero") {
-          specialValue = card.evoActive ? "evo" : card.heroActive ? "hero" : "neither";
-        } else if (special.dataset.mode === "evo") {
-          specialValue = card.evoActive ? "yes" : "no";
-        } else if (special.dataset.mode === "hero") {
-          specialValue = card.heroActive ? "yes" : "no";
-        }
-
-        const specialOption = specialValue
-          ? special.querySelector(`input[value="${specialValue}"]`)
-          : null;
-        if (specialOption) {
-          specialOption.checked = true;
-          specialOption.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-
-        // Preserve active features even if their control is hidden in this viewed ordering.
-        slot.element.dataset.evoActive = String(card.evoActive);
-        slot.element.dataset.heroActive = String(card.heroActive);
-        slot.updateImage(card);
+        applyFeatureChoice(
+          slot,
+          card.evoActive ? "evo" : card.heroActive ? "hero" : null
+        );
       });
 
       updateAverage();
