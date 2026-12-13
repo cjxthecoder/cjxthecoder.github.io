@@ -483,6 +483,7 @@
     }
 
     @media (max-width: 550px) {
+
       #organize,
       .deck-navigation-actions {
         width: 100%;
@@ -507,8 +508,8 @@
 
 <body>
 
-  <button type="button" class="theme-toggle" id="theme-toggle"
-    aria-label="Enable dark mode" aria-pressed="false" title="Enable dark mode">
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Enable dark mode" aria-pressed="false"
+    title="Enable dark mode">
     <span class="theme-toggle-icon" aria-hidden="true">☾</span>
   </button>
 
@@ -538,10 +539,12 @@
         <label class="check-option"><input type="checkbox" data-check="elixir" checked> Elixir</label>
         <label class="check-option"><input type="checkbox" data-check="rarity" checked> Rarity</label>
         <label class="check-option"><input type="checkbox" data-check="type" checked> Type</label>
-        <label class="check-option"><input type="checkbox" data-check="compareRareChampion"> Compare Rares/Champions</label>
+        <label class="check-option"><input type="checkbox" data-check="compareRareChampion"> Compare
+          Rares/Champions</label>
         <label class="check-option"><input type="checkbox" data-check="compareEvoEpic"> Compare Evos/Epics</label>
         <label class="check-option"><input type="checkbox" data-check="compareHeroRare"> Compare Heroes/Rares</label>
-        <label class="check-option"><input type="checkbox" data-check="evoHeroAvailability"> Evo/Hero Availability</label>
+        <label class="check-option"><input type="checkbox" data-check="evoHeroAvailability"> Evo/Hero
+          Availability</label>
         <label class="check-option"><input type="checkbox" data-check="starLevel" checked> Maximum star level</label>
         <label class="check-option"><input type="checkbox" data-check="currStarLevel"> Current star level</label>
         <label class="check-option"><input type="checkbox" data-check="level" checked> Current level</label>
@@ -552,7 +555,8 @@
 
   <div align="center">
     <p>
-      <a href="https://cjxthecoder.github.io">cjxthecoder</a> | <a href="https://github.com/cjxthecoder">GitHub</a> | <a href="https://www.linkedin.com/in/daniel-cheng-71b475279">LinkedIn</a>
+      <a href="https://cjxthecoder.github.io">cjxthecoder</a> | <a href="https://github.com/cjxthecoder">GitHub</a> | <a
+        href="https://www.linkedin.com/in/daniel-cheng-71b475279">LinkedIn</a>
     </p>
   </div>
 
@@ -857,13 +861,13 @@
         if (deck[i].evoActive && !allowedEvoSlots.has(i)) return false;
         if (deck[i].heroActive && !HERO_SLOTS.has(i)) return false;
       }
-      
+
       if (checks.femaleCaptain &&
-          deck.filter(card => card.singlegirl === true).length > 0 &&
-          !deck[0].singlegirl &&
-          !deck[3].singlegirl &&
-          !deck[4].singlegirl &&
-          !deck[7].singlegirl) {
+        deck.filter(card => card.singlegirl === true).length > 0 &&
+        !deck[0].singlegirl &&
+        !deck[3].singlegirl &&
+        !deck[4].singlegirl &&
+        !deck[7].singlegirl) {
         return false;
       }
 
