@@ -4,8 +4,8 @@ export const DEFAULT_DECK = [
 ].join(",");
 
 export const RARITY_COLORS = {
-    common: "#808080", rare: "#fa6300", epic: "#c800fa",
-    legendary: "#95f76e", champion: "#fed700"
+    common: "#a4cbfa", rare: "#f7ce76", epic: "#f19ef9",
+    legendary: "#99ff66", champion: "#fed700"
 };
 
 export const RARITY_MIN_LEVELS = {

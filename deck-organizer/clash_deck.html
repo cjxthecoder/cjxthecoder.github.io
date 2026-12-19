@@ -6,9 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Clash Royale Deck Organizer</title>
   <style>
+    @font-face {
+      font-family: "Supercell Magic";
+      src: url("Supercell-Magic Regular.ttf") format("truetype");
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       color-scheme: light;
-      /* Change this one value to resize every deck slot. */
+      /* Maximum card width; cards shrink together on narrower screens. */
       --slot-width: 180px;
       --grid-gap: 1rem;
       --page-background: #fafafa;
@@ -53,7 +60,9 @@
     }
 
     section {
-      width: fit-content;
+      width: calc(4 * var(--slot-width) + 3 * var(--grid-gap) + 220px + 4.5rem);
+      max-width: 100%;
+      box-sizing: border-box;
       margin: 0 auto 2rem;
       padding: 1.5rem;
       background: var(--panel-background);
@@ -63,40 +72,190 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(4, var(--slot-width));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: var(--grid-gap);
-    }
-
-    @media (max-width: 700px) {
-      .grid {
-        grid-template-columns: repeat(2, var(--slot-width));
-      }
-    }
-
-    @media (max-width: 550px) {
-      body {
-        padding: 1rem;
-      }
-
-      section {
-        padding: 1rem;
-      }
-
-      .grid {
-        grid-template-columns: var(--slot-width);
-      }
     }
 
     .slot {
       --rarity: var(--text-color);
       --slot-border: var(--border-color);
       --slot-background: var(--panel-background);
+      min-width: 0;
+    }
+
+    .slot-editor {
+      width: min(300px, calc(100vw - 2rem));
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
+      color: var(--text-color);
       border: 2px solid var(--slot-border);
       border-radius: 6px;
       padding: 0.75rem;
       text-align: center;
-      background: var(--slot-background);
+      background: linear-gradient(var(--slot-background), var(--slot-background)), var(--panel-background);
       box-sizing: border-box;
+    }
+
+    .slot-editor::backdrop {
+      background: rgb(0 0 0 / 60%);
+    }
+
+    body:has(.slot-editor[open]) {
+      overflow: hidden;
+    }
+
+    .editor-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .editor-heading h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .close-editor {
+      border: 1px solid var(--control-color);
+      border-radius: 6px;
+      background: var(--panel-background);
+      color: var(--text-color);
+      font: inherit;
+      width: 2rem;
+      height: 2rem;
+      cursor: pointer;
+    }
+
+    .card-preview {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-color);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .card-preview:focus-visible,
+    .close-editor:focus-visible {
+      outline: 3px solid var(--control-color);
+      outline-offset: 3px;
+    }
+
+    .card-artwork {
+      /* Container units scale only the artwork overlays, not editor controls. */
+      container-type: inline-size;
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 5 / 6;
+    }
+
+    .preview-img,
+    .preview-placeholder {
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+    }
+
+    .preview-img {
+      object-fit: contain;
+    }
+
+    .preview-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed var(--control-color);
+      border-radius: 6px;
+      background: var(--surface-background);
+      color: var(--subtle-text);
+      font-size: min(1rem, 8.8889cqw);
+    }
+
+    .preview-img[hidden],
+    .preview-placeholder[hidden] {
+      display: none !important;
+    }
+
+    .preview-elixir {
+      position: absolute;
+      top: 0;
+      left: max(-0.5rem, -4.4444cqw);
+      display: grid;
+      grid-template: 1fr / 1fr;
+      place-items: center;
+      width: min(4rem, 35.5556cqw);
+      height: min(4rem, 35.5556cqw);
+    }
+
+    .preview-elixir-count,
+    .preview-level {
+      font-family: "Supercell Magic", system-ui, sans-serif;
+      font-weight: 400;
+    }
+
+    .preview-elixir img {
+      margin-top: max(-0.5rem, -4.4444cqw);
+      grid-area: 1 / 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .preview-elixir-count {
+      grid-area: 1 / 1;
+      z-index: 1;
+      line-height: 1;
+      color: var(--text-color);
+      font-size: min(1.5rem, 13.3333cqw);
+    }
+
+    .preview-level {
+      color: var(--rarity, var(--text-color));
+      -webkit-text-stroke: 1px black;
+      font-size: min(1.25rem, 11.111155cqw);
+      position: absolute;
+      bottom: min(2rem, 17.7778cqw);
+      left: 0;
+      right: 0;
+      text-align: center;
+    }
+
+    .preview-stars {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.125rem;
+      height: 1.5rem;
+    }
+
+    .preview-stars img {
+      width: 1.5rem;
+      height: 1.5rem;
+      object-fit: contain;
+    }
+
+    @media (width <= 600px) {
+      .card-preview {
+        container-type: inline-size;
+      }
+
+      .preview-stars {
+        --preview-star-size: calc(100cqw * 24 / 122);
+        height: var(--preview-star-size);
+        gap: calc(100cqw * 2 / 122);
+      }
+
+      .preview-stars img {
+        width: var(--preview-star-size);
+        height: var(--preview-star-size);
+      }
     }
 
     .card-img {
@@ -224,17 +383,24 @@
     }
 
     .organizer-layout {
-      display: flex;
-      align-items: flex-start;
-      gap: 1.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      grid-template-areas:
+        "deck checks"
+        "actions checks"
+        "results checks";
+      align-items: start;
+      column-gap: 1.5rem;
     }
 
     .deck-panel {
+      grid-area: deck;
       min-width: 0;
     }
 
     .checks-panel {
-      flex: 0 0 220px;
+      grid-area: checks;
+      min-width: 0;
       padding: 1rem;
       border: 1px solid var(--border-color);
       border-radius: 6px;
@@ -261,6 +427,8 @@
     }
 
     .organize-actions {
+      grid-area: actions;
+      min-width: 0;
       width: 100%;
       margin-top: 1rem;
       display: flex;
@@ -346,6 +514,8 @@
     }
 
     .results {
+      grid-area: results;
+      min-width: 0;
       margin-top: 1rem;
       padding: 1rem;
       border-radius: 6px;
@@ -471,18 +641,36 @@
       place-items: center;
     }
 
-    @media (max-width: 1100px) {
+    @media (max-width: 900px) {
+      section {
+        width: calc(4 * var(--slot-width) + 3 * var(--grid-gap) + 3rem);
+      }
+
       .organizer-layout {
-        flex-direction: column;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "deck" "checks" "actions" "results";
       }
 
       .checks-panel {
         width: 100%;
-        flex-basis: auto;
+        margin-top: 1.5rem;
       }
     }
 
-    @media (max-width: 550px) {
+    @media (max-width: 600px) {
+      body {
+        padding: 1rem;
+      }
+
+      section {
+        padding: 1rem;
+      }
+
+      .theme-toggle {
+        top: 0.5rem;
+        right: 0.5rem;
+        padding: 0.5rem;
+      }
 
       #organize,
       .deck-navigation-actions {
@@ -520,18 +708,6 @@
       <div class="deck-panel">
         <div class="grid" id="grid"></div>
         <div class="summary">Average elixir: <strong id="avg">–</strong></div>
-        <div class="organize-actions">
-          <button type="button" id="organize">Organize</button>
-          <div class="deck-navigation-actions">
-            <button type="button" id="refresh-deck">
-              Refresh <span class="button-icon refresh-icon" aria-hidden="true"></span>
-            </button>
-            <button type="button" id="royaleapi-deck">
-              RoyaleAPI <span class="button-icon external-link-icon" aria-hidden="true"></span>
-            </button>
-          </div>
-        </div>
-        <div class="results" id="results" aria-live="polite"></div>
       </div>
 
       <aside class="checks-panel" aria-labelledby="checks-heading">
@@ -550,6 +726,18 @@
         <label class="check-option"><input type="checkbox" data-check="level" checked> Current level</label>
         <label class="check-option"><input type="checkbox" data-check="femaleCaptain"> Female captain</label>
       </aside>
+      <div class="organize-actions">
+        <button type="button" id="organize">Organize</button>
+        <div class="deck-navigation-actions">
+          <button type="button" id="refresh-deck">
+            Refresh <span class="button-icon refresh-icon" aria-hidden="true"></span>
+          </button>
+          <button type="button" id="royaleapi-deck">
+            RoyaleAPI <span class="button-icon external-link-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <div class="results" id="results" aria-live="polite"></div>
     </div>
   </section>
 

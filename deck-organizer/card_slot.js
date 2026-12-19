@@ -17,11 +17,14 @@ export class CardSlot {
     this.element.innerHTML = this.buildMarkup();
     container.appendChild(this.element);
 
-    this.select = this.element.querySelector("select");
-    this.img = this.element.querySelector("img");
-    this.placeholder = this.element.querySelector(".placeholder");
-    this.elixir = this.element.querySelector(".elixir");
-    this.rarity = this.element.querySelector(".rarity");
+    this.dialog = this.element.querySelector("dialog");
+    this.preview = this.element.querySelector(".card-preview");
+    this.previewImg = this.element.querySelector(".preview-img");
+    this.previewPlaceholder = this.element.querySelector(".preview-placeholder");
+    this.previewElixir = this.element.querySelector(".preview-elixir-count");
+    this.previewLevel = this.element.querySelector(".preview-level");
+    this.previewStars = this.element.querySelector(".preview-stars");
+    this.select = this.dialog.querySelector("select");
     this.stars = this.element.querySelector(".stars");
     this.starOptions = this.element.querySelector(".star-options");
     this.special = this.element.querySelector(".special");
@@ -31,6 +34,7 @@ export class CardSlot {
     this.levelLabel = this.element.querySelector(".level-label");
 
     this.bindEvents();
+    this.updatePreview();
   }
 
   buildMarkup() {
@@ -42,16 +46,35 @@ export class CardSlot {
       .join("");
 
     return `
-          <div class="placeholder">Slot ${this.index + 1}</div>
-          <img class="card-img" alt="">
-          <select>
-            <option value="">— Select card —</option>
-            ${cardOptions}
-          </select>
-          <div class="info"><span class="elixir"></span> <span class="rarity"></span></div>
+        <button type="button" class="card-preview" aria-haspopup="dialog"
+          aria-controls="card-editor-${this.index}">
+          <span class="card-artwork">
+            <span class="preview-placeholder">Slot ${this.index + 1}</span>
+            <img class="preview-img" alt="" hidden>
+            <span class="preview-elixir">
+              <img src="elixir.png" alt="">
+              <span class="preview-elixir-count">?</span>
+            </span>
+            <span class="preview-level">Level 11</span>
+          </span>
+          <span class="preview-stars"></span>
+        </button>
+        <dialog class="slot-editor" id="card-editor-${this.index}"
+          aria-labelledby="card-editor-title-${this.index}">
+          <div class="editor-heading">
+            <h2 id="card-editor-title-${this.index}">Slot ${this.index + 1}</h2>
+            <button type="button" class="close-editor" aria-label="Close card editor">×</button>
+          </div>
           <div class="row">
-            <label class="level-label">Level (1–16)</label>
-            <input type="number" class="level" min="1" max="16" value="11">
+            <label for="card-select-${this.index}">Current Card</label>
+            <select id="card-select-${this.index}">
+              <option value="">— Select card —</option>
+              ${cardOptions}
+            </select>
+          </div>
+          <div class="row">
+            <label class="level-label" for="card-level-${this.index}">Level (1–16)</label>
+            <input id="card-level-${this.index}" type="number" class="level" min="1" max="16" value="11">
           </div>
           <div class="row stars">
             <label>Stars</label>
@@ -60,10 +83,21 @@ export class CardSlot {
           <div class="row special">
             <label class="special-label"></label>
             <div class="special-options"></div>
-          </div>`;
+          </div>
+        </dialog>`;
   }
 
   bindEvents() {
+    this.preview.addEventListener("click", () => this.dialog.showModal());
+    this.dialog.querySelector(".close-editor").addEventListener("click", () => this.dialog.close());
+    this.dialog.addEventListener("click", event => {
+      if (event.target !== this.dialog) return;
+      const bounds = this.dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) {
+        this.dialog.close();
+      }
+    });
     this.select.addEventListener("change", () => this.syncFromSelection());
     this.starOptions.addEventListener("change", () => this.updateStarBorder());
     this.specialOptions.addEventListener("change", () => {
@@ -72,6 +106,32 @@ export class CardSlot {
       this.onChange(this);
     });
     this.level.addEventListener("change", () => this.clampLevel());
+    this.level.addEventListener("input", () => this.updatePreview());
+  }
+
+  updatePreview() {
+    const card = this.getDeckCard();
+    this.previewElixir.textContent = card ? (card.mirror ? "+1" : card.elixir) : "?";
+    const minLevel = Number(this.level.min) || 1;
+    const level = Math.min(16, Math.max(minLevel, parseInt(this.level.value) || minLevel));
+    this.previewLevel.textContent = `Level ${level}`;
+    this.previewPlaceholder.hidden = Boolean(card);
+    this.previewImg.hidden = !card;
+    this.preview.setAttribute("aria-label",
+      `Edit slot ${this.index + 1}: ${card ? this.previewImg.alt : "Select card"}, Level ${level}`);
+
+    const starCount = card && card.rarity !== "champion"
+      ? Math.min(card.currStarLevel, card.starlevel) : 0;
+    this.previewStars.replaceChildren();
+    for (let i = 0; i < starCount; i++) {
+      const star = document.createElement("img");
+      star.src = "star-level.png";
+      star.alt = "";
+      this.previewStars.appendChild(star);
+    }
+    if (starCount) {
+      this.preview.setAttribute("aria-label", `${this.preview.getAttribute("aria-label")}, ${starCount} stars`);
+    }
   }
 
   getFeatures(baseCard) {
@@ -96,17 +156,22 @@ export class CardSlot {
       heroActive: false
     });
 
-    this.img.alt = `${card.name}${features.evoActive ? " Evolution" :
+    const alt = `${card.name}${features.evoActive ? " Evolution" :
       features.heroActive && card.rarity !== "champion" ? " Hero" : ""}`;
-    this.img.onerror = () => {
-      if (requestedPath !== fallbackPath && this.img.getAttribute("src") !== fallbackPath) {
-        this.img.src = fallbackPath;
+    const img = this.previewImg;
+    img.alt = alt;
+    img.onerror = () => {
+      if (requestedPath !== fallbackPath && img.getAttribute("src") !== fallbackPath) {
+        img.src = fallbackPath;
       } else {
-        this.img.style.display = "none";
+        img.style.display = "none";
+        this.previewPlaceholder.textContent = card.name;
+        this.previewPlaceholder.hidden = false;
       }
     };
-    this.img.style.display = "block";
-    this.img.src = requestedPath;
+    img.style.display = "block";
+    img.src = requestedPath;
+    this.updatePreview();
   }
 
   getDeckCard() {
@@ -130,6 +195,7 @@ export class CardSlot {
       "--slot-border",
       currentStarLevel > 0 ? "#fad96a" : "var(--border-color)"
     );
+    this.updatePreview();
   }
 
   updateStarOptions(maxStarLevel) {
@@ -223,17 +289,13 @@ export class CardSlot {
       16,
       Math.max(minLevel, parseInt(this.level.value) || minLevel)
     );
+    this.updatePreview();
   }
 
   syncFromSelection() {
     const card = CARDS[this.select.value];
 
     if (!card) {
-      this.img.style.display = "none";
-      this.placeholder.style.display = "flex";
-      this.placeholder.textContent = `Slot ${this.index + 1}`;
-      this.elixir.textContent = "";
-      this.rarity.textContent = "";
       this.element.style.setProperty("--rarity", "var(--text-color)");
       this.element.style.removeProperty("--slot-background");
       this.element.style.setProperty("--slot-border", "var(--border-color)");
@@ -243,20 +305,17 @@ export class CardSlot {
       this.level.value = 11;
       this.updateLevelMinimum(1);
     } else {
-      this.elixir.textContent = card.mirror ? "+1" : card.elixir;
-      this.rarity.textContent = card.rarity;
       const rarityColor = RARITY_COLORS[card.rarity] || "var(--text-color)";
       this.element.style.setProperty("--rarity", rarityColor);
       this.element.style.setProperty("--slot-background", hexToRgba(rarityColor, 0.1));
       this.updateStarOptions(card.starlevel);
       this.updateSpecialOptions(card);
       this.updateLevelMinimum(RARITY_MIN_LEVELS[card.rarity] || 1);
-      this.placeholder.textContent = card.name;
-      this.placeholder.style.display = "none";
-      this.img.style.display = "block";
       this.updateImage(card);
     }
 
+    this.previewPlaceholder.textContent = `Slot ${this.index + 1}`;
+    this.updatePreview();
     this.onChange(this);
   }
 }
