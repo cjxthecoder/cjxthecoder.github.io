@@ -118,14 +118,24 @@
     }
 
     .close-editor {
+      display: grid;
+      place-items: center;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-appearance: none;
+      appearance: none;
       border: 1px solid var(--control-color);
       border-radius: 6px;
       background: var(--panel-background);
       color: var(--text-color);
       font: inherit;
-      width: 2rem;
-      height: 2rem;
+      width: 1.5rem;
+      height: 1.5rem;
       cursor: pointer;
+    }
+
+    .close-editor:hover {
+      background: var(--surface-background);
     }
 
     .card-preview {
@@ -212,8 +222,8 @@
       grid-area: 1 / 1;
       z-index: 1;
       line-height: 1;
-      color: var(--text-color);
-      -webkit-text-stroke: min(0.0625rem, 0.5556cqw) black;
+      color: #ffe9ff;
+      -webkit-text-stroke: min(0.0625rem, 0.5556cqw) #760088;
       font-size: min(1.5rem, 13.3333cqw);
     }
 
