@@ -17,7 +17,7 @@
       color-scheme: light;
       /* Maximum card width; cards shrink together on narrower screens. */
       --slot-width: 180px;
-      --grid-gap: 1rem;
+      --grid-gap: 0.5rem;
       --page-background: #fafafa;
       --panel-background: #fff;
       --surface-background: #f7f7f7;
@@ -258,9 +258,9 @@
       }
 
       .preview-stars {
-        --preview-star-size: calc(100cqw * 24 / 122);
+        --preview-star-size: calc(100cqw * 24 / 128);
         height: var(--preview-star-size);
-        gap: calc(100cqw * 2 / 122);
+        gap: calc(100cqw * 2 / 128);
       }
 
       .preview-stars img {
@@ -713,11 +713,10 @@
     }
 
     .summary {
-      --summary-spacing: 1rem;
       position: relative;
       text-align: center;
-      margin-top: var(--summary-spacing);
-      margin-bottom: calc(0.5 * var(--summary-spacing));
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
     }
 
     .summary::before,
@@ -732,11 +731,11 @@
     }
 
     .summary::before {
-      top: calc(-0.5 * var(--summary-spacing));
+      top: -0.5rem;
     }
 
     .summary::after {
-      bottom: calc(-0.5 * var(--summary-spacing));
+      bottom: -0.5rem;
     }
   </style>
 </head>
@@ -777,12 +776,10 @@
         <label class="check-option"><input type="checkbox" data-check="elixir" checked> Elixir</label>
         <label class="check-option"><input type="checkbox" data-check="rarity" checked> Rarity</label>
         <label class="check-option"><input type="checkbox" data-check="type" checked> Type</label>
-        <label class="check-option"><input type="checkbox" data-check="compareRareChampion"> Compare
-          Rares/Champions</label>
-        <label class="check-option"><input type="checkbox" data-check="compareEvoEpic"> Compare Evos/Epics</label>
+        <label class="check-option"><input type="checkbox" data-check="compareEvoEpic" checked> Compare Evos/Epics</label>
         <label class="check-option"><input type="checkbox" data-check="compareHeroRare"> Compare Heroes/Rares</label>
-        <label class="check-option"><input type="checkbox" data-check="evoHeroAvailability"> Evo/Hero
-          Availability</label>
+        <label class="check-option"><input type="checkbox" data-check="compareRareChampion"> Compare Champions/Rares</label>
+        <label class="check-option"><input type="checkbox" data-check="evoHeroAvailability"> Evo/Hero Availability</label>
         <label class="check-option"><input type="checkbox" data-check="starLevel" checked> Maximum star level</label>
         <label class="check-option"><input type="checkbox" data-check="currStarLevel"> Current star level</label>
         <label class="check-option"><input type="checkbox" data-check="level" checked> Current level</label>
