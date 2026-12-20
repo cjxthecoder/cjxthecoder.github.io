@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clash Royale Deck Organizer</title>
+  <style>
+    @font-face {
+      font-family: "Supercell Magic";
+      src: url("resources/Supercell-Magic Regular.ttf") format("truetype");
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: light;
+      /* Maximum card width; cards shrink together on narrower screens. */
+      --slot-width: 180px;
+      --grid-gap: 0.5rem;
+      --page-background: #fafafa;
+      --panel-background: #fff;
+      --surface-background: #f7f7f7;
+      --text-color: #222;
+      --muted-text: #555;
+      --subtle-text: #999;
+      --border-color: #ddd;
+      --control-color: #bbb;
+      --link-color: #4338ca;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page-background: #111827;
+      --panel-background: #1f2937;
+      --surface-background: #172033;
+      --text-color: #e5e7eb;
+      --muted-text: #cbd5e1;
+      --subtle-text: #94a3b8;
+      --border-color: #475569;
+      --control-color: #64748b;
+      --link-color: #a5b4fc;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 2rem;
+      background: var(--page-background);
+      color: var(--text-color);
+    }
+
+    a {
+      color: var(--link-color);
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+    }
+
+    section {
+      width: calc(4 * var(--slot-width) + 3 * var(--grid-gap) + 220px + 4.5rem);
+      max-width: 100%;
+      box-sizing: border-box;
+      margin: 0 auto 2rem;
+      padding: 1.5rem;
+      background: var(--panel-background);
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--grid-gap);
+    }
+
+    .slot {
+      --rarity: var(--text-color);
+      --slot-border: var(--border-color);
+      --slot-background: var(--panel-background);
+      min-width: 0;
+    }
+
+    .slot-editor {
+      width: min(300px, calc(100vw - 2rem));
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
+      color: var(--text-color);
+      border: 2px solid var(--slot-border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      text-align: center;
+      background: linear-gradient(var(--slot-background), var(--slot-background)), var(--panel-background);
+      box-sizing: border-box;
+    }
+
+    .slot-editor::backdrop {
+      background: rgb(0 0 0 / 60%);
+    }
+
+    body:has(.slot-editor[open]) {
+      overflow: hidden;
+    }
+
+    .editor-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .editor-heading h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .close-editor {
+      display: grid;
+      place-items: center;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-appearance: none;
+      appearance: none;
+      border: 1px solid var(--control-color);
+      border-radius: 6px;
+      background: var(--panel-background);
+      color: var(--text-color);
+      font: inherit;
+      width: 1.5rem;
+      height: 1.5rem;
+      cursor: pointer;
+    }
+
+    .close-editor:hover {
+      background: var(--surface-background);
+    }
+
+    .card-preview {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-color);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .card-preview:focus-visible,
+    .close-editor:focus-visible {
+      outline: 3px solid var(--control-color);
+      outline-offset: 3px;
+    }
+
+    .card-artwork {
+      /* Container units scale only the artwork overlays, not editor controls. */
+      container-type: inline-size;
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 5 / 6;
+    }
+
+    .preview-img,
+    .preview-placeholder {
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+    }
+
+    .preview-img {
+      object-fit: contain;
+    }
+
+    .preview-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed var(--control-color);
+      border-radius: 6px;
+      background: var(--surface-background);
+      color: var(--subtle-text);
+      font-size: min(1rem, 8.8889cqw);
+    }
+
+    .preview-img[hidden],
+    .preview-placeholder[hidden] {
+      display: none !important;
+    }
+
+    .preview-elixir {
+      position: absolute;
+      top: 0;
+      left: max(-0.5rem, -4.4444cqw);
+      display: grid;
+      grid-template: 1fr / 1fr;
+      place-items: center;
+      width: min(4rem, 35.5556cqw);
+      height: min(4rem, 35.5556cqw);
+    }
+
+    .preview-elixir-count,
+    .preview-level {
+      font-family: "Supercell Magic", system-ui, sans-serif;
+      font-weight: 400;
+    }
+
+    .preview-elixir img {
+      margin-top: max(-0.5rem, -4.4444cqw);
+      grid-area: 1 / 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .preview-elixir-count {
+      grid-area: 1 / 1;
+      z-index: 1;
+      line-height: 1;
+      color: #ffe9ff;
+      -webkit-text-stroke: min(0.0625rem, 0.5556cqw) #760088;
+      font-size: min(1.5rem, 13.3333cqw);
+    }
+
+    .preview-level {
+      color: var(--rarity, var(--text-color));
+      -webkit-text-stroke: min(0.0625rem, 0.5556cqw) black;
+      font-size: min(1.25rem, 11.1111cqw);
+      position: absolute;
+      bottom: min(2rem, 17.7778cqw);
+      left: 0;
+      right: 0;
+      text-align: center;
+    }
+
+    .preview-stars {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.125rem;
+      height: 1.5rem;
+    }
+
+    .preview-stars img {
+      width: 1.5rem;
+      height: 1.5rem;
+      object-fit: contain;
+    }
+
+    @media (width <= 600px) {
+      .card-preview {
+        container-type: inline-size;
+      }
+
+      .preview-stars {
+        --preview-star-size: calc(100cqw * 24 / 128);
+        height: var(--preview-star-size);
+        gap: calc(100cqw * 2 / 128);
+      }
+
+      .preview-stars img {
+        width: var(--preview-star-size);
+        height: var(--preview-star-size);
+      }
+    }
+
+    .card-img {
+      width: 100%;
+      aspect-ratio: 5 / 6;
+      object-fit: contain;
+      display: none;
+      margin-bottom: 0.5rem;
+      box-sizing: border-box;
+    }
+
+    .placeholder {
+      width: 100%;
+      aspect-ratio: 5 / 6;
+      border-radius: 6px;
+      border: 1px dashed var(--control-color);
+      background: var(--surface-background);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--subtle-text);
+      font-size: 0.75rem;
+      box-sizing: border-box;
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.25rem;
+      border: 1px solid var(--control-color);
+      border-radius: 6px;
+      font: 0.75rem;
+      background: var(--panel-background);
+      color: var(--text-color);
+    }
+
+    .info {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: 0.375rem;
+      margin-top: 0.5rem;
+      min-height: 1.25em;
+      font-size: 0.875rem;
+    }
+
+    .elixir {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 600;
+      color: #8a2be2;
+      white-space: nowrap;
+    }
+
+    .elixir::before {
+      content: "";
+      width: 1em;
+      height: 1em;
+      flex: 0 0 1em;
+      background: url("resources/elixir.png") center / contain no-repeat;
+    }
+
+    .elixir:empty::before {
+      display: none;
+    }
+
+    .rarity {
+      font-weight: 600;
+      color: var(--rarity);
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+
+    .row {
+      margin-top: 0.5rem;
+      text-align: left;
+      font-size: 0.75rem;
+      color: var(--muted-text);
+    }
+
+    .row>label {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .stars {
+      display: none;
+    }
+
+    /* shown once a card is selected */
+    .stars.show {
+      display: block;
+    }
+
+    .star-options,
+    .special-options {
+      display: flex;
+      gap: 0.625rem;
+      flex-wrap: wrap;
+    }
+
+    .star-options label,
+    .special-options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .star-options input,
+    .special-options input {
+      margin: 0;
+    }
+
+    .special {
+      display: none;
+    }
+
+    .special.show {
+      display: block;
+    }
+
+    .organizer-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      grid-template-areas:
+        "deck checks"
+        "actions checks"
+        "results checks";
+      align-items: start;
+      column-gap: 1.5rem;
+    }
+
+    .deck-panel {
+      grid-area: deck;
+      min-width: 0;
+    }
+
+    .checks-panel {
+      grid-area: checks;
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--surface-background);
+      box-sizing: border-box;
+    }
+
+    .checks-panel h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1rem;
+    }
+
+    .check-option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .check-option input {
+      margin: 0;
+    }
+
+    .organize-actions {
+      grid-area: actions;
+      min-width: 0;
+      width: 100%;
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .deck-navigation-actions {
+      width: 75%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      box-sizing: border-box;
+    }
+
+    .organize-actions button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25em;
+      padding: 0.75rem 0.75rem;
+      border: 1px solid var(--control-color);
+      border-radius: 6px;
+      background: var(--panel-background);
+      color: var(--text-color);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      box-sizing: border-box;
+    }
+
+    .button-icon {
+      width: 1em;
+      height: 1em;
+      flex: 0 0 1em;
+      display: block;
+      background-color: currentColor;
+      -webkit-mask-position: center;
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-size: contain;
+      mask-position: center;
+      mask-repeat: no-repeat;
+      mask-size: contain;
+    }
+
+    .refresh-icon {
+      -webkit-mask-image: url("resources/refresh-svgrepo-com.svg");
+      mask-image: url("resources/refresh-svgrepo-com.svg");
+    }
+
+    .copy-icon {
+      -webkit-mask-image: url("resources/copy-svgrepo-com.svg");
+      mask-image: url("resources/copy-svgrepo-com.svg");
+    }
+
+    .external-link-icon {
+      -webkit-mask-image: url("resources/external-link-svgrepo-com.svg");
+      mask-image: url("resources/external-link-svgrepo-com.svg");
+    }
+
+    #organize {
+      width: 75%;
+      border-color: var(--text-color);
+      background: var(--text-color);
+      color: var(--panel-background);
+    }
+
+    .deck-navigation-actions button {
+      min-width: 0;
+      padding-inline: 0.25rem;
+    }
+
+    .deck-navigation-actions button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .deck-navigation-actions button:hover {
+      background: var(--surface-background);
+    }
+
+    #organize:hover {
+      border-color: var(--muted-text);
+      background: var(--muted-text);
+    }
+
+    .organize-actions button:focus-visible {
+      outline: 3px solid var(--control-color);
+      outline-offset: 2px;
+    }
+
+    .results {
+      grid-area: results;
+      min-width: 0;
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 6px;
+      background: var(--surface-background);
+      color: var(--text-color);
+      font-size: 0.75rem;
+      line-height: 1.5;
+    }
+
+    .results:empty {
+      display: none;
+    }
+
+    .results-heading {
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    .result-list {
+      display: grid;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .result-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--panel-background);
+    }
+
+    .result-order {
+      flex: 1;
+      min-width: 0;
+      font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .view-result {
+      flex: 0 0 auto;
+      padding: 0.375rem 0.75rem;
+      border: 1px solid var(--control-color);
+      border-radius: 6px;
+      background: var(--panel-background);
+      color: var(--text-color);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .view-result:hover {
+      background: var(--surface-background);
+    }
+
+    .results-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .results-pagination button {
+      padding: 0.375rem 0.75rem;
+      border: 1px solid var(--control-color);
+      border-radius: 6px;
+      background: var(--panel-background);
+      color: var(--text-color);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .results-pagination button:hover:not(:disabled) {
+      background: var(--surface-background);
+    }
+
+    .results-pagination button:disabled {
+      border-color: var(--border-color);
+      color: var(--subtle-text);
+      cursor: default;
+    }
+
+    .theme-toggle {
+      -webkit-appearance: none;
+      appearance: none;
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--panel-background);
+      color: var(--text-color);
+      font: inherit;
+      line-height: 1;
+      cursor: pointer;
+      box-sizing: border-box;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .theme-toggle:hover {
+      background: var(--surface-background);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 3px solid rgba(79, 70, 229, 0.3);
+      outline-offset: 2px;
+    }
+
+    .theme-toggle-icon {
+      width: 16px;
+      height: 16px;
+      display: grid;
+      place-items: center;
+    }
+
+    .theme-toggle-icon svg {
+      display: block;
+    }
+
+    .theme-toggle-icon svg[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      section {
+        width: calc(4 * var(--slot-width) + 3 * var(--grid-gap) + 3rem);
+      }
+
+      .organizer-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "deck" "checks" "actions" "results";
+      }
+
+      .checks-panel {
+        width: 100%;
+        margin-top: 1.5rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 1rem;
+      }
+
+      section {
+        padding: 1rem;
+      }
+
+      .theme-toggle {
+        top: 0.5rem;
+        right: 0.5rem;
+        padding: 0.375rem;
+      }
+
+      #organize,
+      .deck-navigation-actions {
+        width: 100%;
+      }
+
+      .deck-navigation-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .deck-navigation-actions button {
+        width: 100%;
+      }
+    }
+
+    .summary {
+      position: relative;
+      text-align: center;
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .summary::before,
+    .summary::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--text-color) 25%, var(--text-color) 75%, transparent);
+      pointer-events: none;
+    }
+
+    .summary::before {
+      top: -0.5rem;
+    }
+
+    .summary::after {
+      bottom: -0.5rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Enable dark mode" aria-pressed="false"
+    title="Enable dark mode">
+    <span class="theme-toggle-icon" aria-hidden="true">
+      <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" focusable="false">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </svg>
+      <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="white" stroke="currentColor" stroke-linecap="round" focusable="false" hidden>
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2" />
+        <path d="M12 20v2" />
+        <path d="m4.93 4.93 1.41 1.41" />
+        <path d="m17.66 17.66 1.41 1.41" />
+        <path d="M2 12h2" />
+        <path d="M20 12h2" />
+        <path d="m6.34 17.66-1.41 1.41" />
+        <path d="m19.07 4.93-1.41 1.41" />
+      </svg>
+    </span>
+  </button>
+
+  <h1>Clash Royale Deck Organizer</h1>
+
+  <section>
+    <div class="organizer-layout">
+      <div class="deck-panel">
+        <div class="grid" id="grid"></div>
+        <div class="summary">Average elixir: <strong id="avg">–</strong></div>
+      </div>
+
+      <aside class="checks-panel" aria-labelledby="checks-heading">
+        <h2 id="checks-heading">Features to check</h2>
+        <label class="check-option"><input type="checkbox" data-check="elixir" checked> Elixir</label>
+        <label class="check-option"><input type="checkbox" data-check="rarity" checked> Rarity</label>
+        <label class="check-option"><input type="checkbox" data-check="type" checked> Type</label>
+        <label class="check-option"><input type="checkbox" data-check="compareEvoEpic" checked> Compare Evos/Epics</label>
+        <label class="check-option"><input type="checkbox" data-check="compareHeroRare"> Compare Heroes/Rares</label>
+        <label class="check-option"><input type="checkbox" data-check="compareRareChampion"> Compare Champions/Rares</label>
+        <label class="check-option"><input type="checkbox" data-check="evoHeroAvailability"> Evo/Hero Availability</label>
+        <label class="check-option"><input type="checkbox" data-check="starLevel" checked> Maximum star level</label>
+        <label class="check-option"><input type="checkbox" data-check="currStarLevel"> Current star level</label>
+        <label class="check-option"><input type="checkbox" data-check="level" checked> Current level</label>
+        <label class="check-option"><input type="checkbox" data-check="femaleCaptain"> Female captain</label>
+      </aside>
+      <div class="organize-actions">
+        <button type="button" id="organize">Organize</button>
+        <div class="deck-navigation-actions">
+          <button type="button" id="refresh-deck">
+            Refresh <span class="button-icon refresh-icon" aria-hidden="true"></span>
+          </button>
+          <button type="button" id="copy-deck">
+            Copy Deck <span class="button-icon copy-icon" aria-hidden="true"></span>
+          </button>
+          <button type="button" id="royaleapi-deck">
+            RoyaleAPI <span class="button-icon external-link-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <div class="results" id="results" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div align="center">
+    <p>
+      <a href="https://cjxthecoder.github.io">cjxthecoder</a> | <a href="https://github.com/cjxthecoder">GitHub</a> | <a
+        href="https://www.linkedin.com/in/daniel-cheng-71b475279">LinkedIn</a>
+    </p>
+  </div>
+
+  <script type="module">
+    import { CardSlot } from "./card_slot.js";
+
+    import {
+      CARDS,
+      DEFAULT_DECK,
+      formatCard,
+      formatDeckString,
+      formatCopyDeckUrl,
+      normalizeDeckString
+    } from "./card.js";
+
+    // ====== EASY SETTINGS ======
+    const THEME_STORAGE_KEY = "deck-organizer-theme";
+    const RESULTS_PER_PAGE = 10;
+    const MAX_STORED_RESULTS = 200;
+
+    function getStoredTheme() {
+      try {
+        return localStorage.getItem(THEME_STORAGE_KEY);
+      } catch {
+        return null;
+      }
+    }
+
+    function storeTheme(theme) {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch {
+        // The theme still works when storage is unavailable.
+      }
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === "dark";
+      const toggle = document.getElementById("theme-toggle");
+      document.documentElement.dataset.theme = isDark ? "dark" : "light";
+      toggle.setAttribute("aria-pressed", String(isDark));
+      toggle.setAttribute("aria-label", isDark ? "Enable light mode" : "Enable dark mode");
+      toggle.title = isDark ? "Enable light mode" : "Enable dark mode";
+      toggle.querySelector(".theme-icon-moon").toggleAttribute("hidden", isDark);
+      toggle.querySelector(".theme-icon-sun").toggleAttribute("hidden", !isDark);
+    }
+
+    const initialTheme = getStoredTheme() ||
+      (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    applyTheme(initialTheme);
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(nextTheme);
+      storeTheme(nextTheme);
+    });
+
+    // Each group is [diagonal neighbor, first adjacent neighbor, second adjacent neighbor].
+    const CHECK_MAP = new Map([
+      [0, [[5, 1, 4]]],
+      [1, [[4, 0, 5], [6, 2, 5]]],
+      [2, [[5, 1, 6], [7, 3, 6]]],
+      [3, [[6, 2, 7]]]
+    ]);
+
+    // Default zero-based placement: UI slots 1/3 for Evo and 2/3 for Hero.
+    const EVO_SLOTS = new Set([0, 2]);
+    const EVOLVED_CHAMPION_EVO_SLOTS = new Set([1, 2]);
+    const HERO_SLOTS = new Set([1, 2]);
+    const SLOT_RENDER_ORDER = [2, 0, 1, 3, 4, 5, 6, 7];
+
+    // ====== BUILD THE 8 SLOTS ======
+    const grid = document.getElementById("grid");
+
+    const slots = [];
+    for (let i = 0; i < 8; i++) {
+      slots.push(new CardSlot(i, grid, { onChange: handleSlotChange }));
+    }
+
+    function usesEvolvedChampionLayout() {
+      const thirdSlot = slots[2];
+      const card = CARDS[thirdSlot.select.value];
+      return Boolean(
+        card?.rarity === "champion" &&
+        card.evo &&
+        thirdSlot.getFeatures(card).evoActive
+      );
+    }
+
+    function updateSlotRoles() {
+      const evolvedChampionLayout = usesEvolvedChampionLayout();
+      slots[0].setRole(evolvedChampionLayout ? "normal" : "evo");
+      slots[1].setRole(evolvedChampionLayout ? "wild" : "hero");
+    }
+
+    function handleSlotChange() {
+      updateSlotRoles();
+      updateAverage();
+    }
+
+    function replaceDeckUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("deck", formatDeckString(getDeckFromInputs()));
+      if (url.href !== window.location.href) {
+        window.history.replaceState(window.history.state, "", url);
+      }
+    }
+
+    function applyFeatureChoice(slot, feature) {
+      if (!feature) return;
+
+      const mode = slot.special.dataset.mode;
+      let featureValue = null;
+
+      if (feature === "evo") {
+        featureValue = mode === "evo" ? "yes" : mode === "evo/hero" ? "evo" : null;
+      } else if (feature === "hero") {
+        featureValue = mode === "hero" ? "yes" : mode === "evo/hero" ? "hero" : null;
+      }
+
+      const featureOption = featureValue
+        ? slot.special.querySelector(`input[value="${featureValue}"]`)
+        : null;
+
+      if (featureOption) {
+        featureOption.checked = true;
+        featureOption.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+
+    function loadDeckFromUrl() {
+      const urlParameters = new URLSearchParams(window.location.search);
+      const requestedDeck = urlParameters.get("deck");
+      const deckParameter = requestedDeck ??
+        (window.location.search === "" ? DEFAULT_DECK : null);
+      if (deckParameter === null) return;
+
+      const parsedTokens = normalizeDeckString(deckParameter);
+
+      // Slot 3 controls the capabilities of slots 1 and 2, so render it first.
+      SLOT_RENDER_ORDER.forEach(index => {
+        const parsed = parsedTokens[index];
+        const slot = slots[index];
+        slot.level.value = 11;
+        if (!parsed) {
+          slot.select.value = "";
+          slot.syncFromSelection();
+          return;
+        }
+
+        const { card, feature } = parsed;
+        const select = slot.select;
+        const cardIndex = CARDS.findIndex(candidate => candidate.name === card.name);
+        const optionExists = [...select.options]
+          .some(option => option.value === String(cardIndex));
+        if (!optionExists) return;
+
+        select.value = String(cardIndex);
+        select.dispatchEvent(new Event("change"));
+        applyFeatureChoice(slot, feature);
+      });
+
+      // Correct explicit URL input once. The default deck and later editor
+      // changes leave the address bar alone until Refresh is clicked.
+      if (requestedDeck !== null) replaceDeckUrl();
+    }
+
+    loadDeckFromUrl();
+
+    function updateAverage() {
+      const selectedCards = slots
+        .map(slot => CARDS[slot.select.value])
+        .filter(Boolean);
+      const average = document.getElementById("avg");
+
+      if (!selectedCards.length) {
+        average.textContent = "–";
+        return;
+      }
+
+      const regularCards = selectedCards.filter(c => !c.mirror);
+      const mirrors = selectedCards.length - regularCards.length;
+
+      // Mirror costs the average of the other cards plus one elixir.
+      if (mirrors && !regularCards.length) {
+        average.textContent = "–";
+        return;
+      }
+
+      const regularTotal = regularCards.reduce((total, c) => total + c.elixir, 0);
+      const mirrorCost = mirrors ? (regularTotal / regularCards.length) + 1 : 0;
+      const deckTotal = regularTotal + (mirrors * mirrorCost);
+      average.textContent = (deckTotal / selectedCards.length).toFixed(1);
+    }
+
+    function getDeckFromInputs() {
+      return slots.map(slot => slot.getDeckCard());
+    }
+
+    function getEnabledChecks() {
+      return Object.fromEntries(
+        [...document.querySelectorAll("[data-check]")]
+          .map(input => [input.dataset.check, input.checked])
+      );
+    }
+
+    function hasDiagonalConflict(a, b, c, d, getValue) {
+      const value = getValue(a);
+      return value === getValue(b) && value !== getValue(c) && value !== getValue(d);
+    }
+
+    function hasComparisonDiagonalConflict(a, b, c, d, matchesFirst, matchesSecond) {
+      const diagonalIsMixed =
+        (matchesFirst(a) && matchesSecond(b)) ||
+        (matchesSecond(a) && matchesFirst(b));
+
+      return diagonalIsMixed &&
+        !matchesFirst(c) && !matchesSecond(c) &&
+        !matchesFirst(d) && !matchesSecond(d);
+    }
+
+    function checkDeck(deck, checks) {
+      if (deck.length !== 8) {
+        throw new Error("Deck must have exactly 8 cards");
+      }
+
+      // Champion options only exist in displayed slots 2 and 3.
+      if (deck.some((card, index) =>
+        card.rarity === "champion" && index !== 1 && index !== 2
+      )) {
+        return false;
+      }
+
+      const attributeChecks = [
+        ["elixir", card => card.elixir],
+        ["rarity", card => card.rarity],
+        ["type", card => card.type],
+        ["starLevel", card => card.starlevel],
+        ["currStarLevel", card => card.currStarLevel],
+        ["level", card => card.level]
+      ];
+
+      const comparisonChecks = [
+        [
+          "compareRareChampion",
+          card => card.rarity === "rare",
+          card => card.rarity === "champion"
+        ],
+        [
+          "compareEvoEpic",
+          card => card.evoActive,
+          card => card.rarity === "epic"
+        ],
+        [
+          "compareHeroRare",
+          card => card.heroActive,
+          card => card.rarity === "rare"
+        ]
+      ];
+
+      // Availability is based on what each card supports, not what the user
+      // activated. The combined check catches a diagonal pair with neither
+      // capability when its two adjacent cards split Evo and Hero support.
+      const evoHeroAvailabilityChecks = [
+        card => card.evo,
+        card => card.hero,
+        card => card.evo || card.hero
+      ];
+
+      for (let i = 0; i < 4; i++) {
+        for (const [diagonal, adjacentA, adjacentB] of CHECK_MAP.get(i)) {
+          for (const [checkName, getValue] of attributeChecks) {
+            if (checks[checkName] && hasDiagonalConflict(
+              deck[i], deck[diagonal], deck[adjacentA], deck[adjacentB], getValue
+            )) {
+              return false;
+            }
+          }
+
+          for (const [checkName, matchesFirst, matchesSecond] of comparisonChecks) {
+            if (checks[checkName] && hasComparisonDiagonalConflict(
+              deck[i], deck[diagonal], deck[adjacentA], deck[adjacentB],
+              matchesFirst, matchesSecond
+            )) {
+              return false;
+            }
+          }
+
+          if (checks.evoHeroAvailability) {
+            for (const getAvailability of evoHeroAvailabilityChecks) {
+              if (hasDiagonalConflict(
+                deck[i], deck[diagonal], deck[adjacentA], deck[adjacentB],
+                getAvailability
+              )) {
+                return false;
+              }
+            }
+          }
+        }
+      }
+
+      // An evolved champion in slot 3 moves the other Evo-capable position
+      // from slot 1 to slot 2, making slot 2 wild and slot 1 normal.
+      const evolvedChampionLayout =
+        deck[2].rarity === "champion" && deck[2].evo && deck[2].evoActive;
+      const allowedEvoSlots = evolvedChampionLayout
+        ? EVOLVED_CHAMPION_EVO_SLOTS
+        : EVO_SLOTS;
+
+      // Active Evos and Heroes always enforce their placement rules. If the
+      // user selected none, these checks do not restrict the ordering.
+      for (let i = 0; i < deck.length; i++) {
+        if (deck[i].evoActive && !allowedEvoSlots.has(i)) return false;
+        if (deck[i].heroActive && !HERO_SLOTS.has(i)) return false;
+      }
+
+      if (checks.femaleCaptain &&
+        deck.filter(card => card.singlegirl === true).length > 0 &&
+        !deck[0].singlegirl &&
+        !deck[3].singlegirl &&
+        !deck[4].singlegirl &&
+        !deck[7].singlegirl) {
+        return false;
+      }
+
+      return true;
+    }
+
+    function findValidDecks(cards, checks) {
+      const matches = [];
+      const ordering = [];
+      const used = Array(cards.length).fill(false);
+      let validCount = 0;
+
+      const visit = () => {
+        if (ordering.length === cards.length) {
+          if (checkDeck(ordering, checks)) {
+            validCount++;
+            if (matches.length < MAX_STORED_RESULTS) matches.push([...ordering]);
+          }
+          return;
+        }
+
+        for (let i = 0; i < cards.length; i++) {
+          if (used[i]) continue;
+          used[i] = true;
+          ordering.push(cards[i]);
+          visit();
+          ordering.pop();
+          used[i] = false;
+        }
+      };
+
+      visit();
+      return { matches, validCount };
+    }
+
+    function applyDeckOrdering(deck) {
+      // Slot 3 establishes whether slot 2 is wild before either dependent
+      // slot is rendered.
+      SLOT_RENDER_ORDER.forEach(index => {
+        const card = deck[index];
+        const slot = slots[index];
+        const select = slot.select;
+        const cardIndex = CARDS.findIndex(candidate => candidate.name === card.name);
+
+        select.value = String(cardIndex);
+        select.dispatchEvent(new Event("change"));
+
+        const level = slot.level;
+        level.value = card.level;
+        level.dispatchEvent(new Event("change"));
+
+        const starOption = slot.starOptions.querySelector(
+          `input[value="${card.currStarLevel}"]`
+        );
+        if (starOption) {
+          starOption.checked = true;
+          starOption.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+
+        applyFeatureChoice(
+          slot,
+          card.evoActive ? "evo" : card.heroActive ? "hero" : null
+        );
+      });
+
+      updateAverage();
+      grid.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderMatches(matches, validCount, requestedPage = 0) {
+      const results = document.getElementById("results");
+
+      if (!validCount) {
+        results.textContent = "No valid arrangements found with the selected checks.";
+        return;
+      }
+
+      results.replaceChildren();
+
+      const pageCount = Math.ceil(matches.length / RESULTS_PER_PAGE);
+      const page = Math.max(0, Math.min(requestedPage, pageCount - 1));
+      const start = page * RESULTS_PER_PAGE;
+      const end = Math.min(start + RESULTS_PER_PAGE, matches.length);
+
+      const heading = document.createElement("div");
+      heading.className = "results-heading";
+      heading.textContent = validCount > MAX_STORED_RESULTS
+        ? `Showing ${start + 1}-${end} of the first ${MAX_STORED_RESULTS} valid arrangements (${validCount.toLocaleString()} total).`
+        : `Showing ${start + 1}-${end} of ${validCount.toLocaleString()} valid arrangements.`;
+      results.appendChild(heading);
+
+      const list = document.createElement("ol");
+      list.className = "result-list";
+
+      matches.slice(start, end).forEach((deck, pageIndex) => {
+        const index = start + pageIndex;
+        const item = document.createElement("li");
+        item.className = "result-item";
+
+        const order = document.createElement("div");
+        order.className = "result-order";
+        order.textContent = [
+          `${index + 1}.`,
+          `Top:    ${deck.slice(0, 4).map(formatCard).join(" | ")}`,
+          `Bottom: ${deck.slice(4).map(formatCard).join(" | ")}`
+        ].join("\n");
+
+        const view = document.createElement("button");
+        view.type = "button";
+        view.className = "view-result";
+        view.textContent = "View";
+        view.setAttribute("aria-label", `View arrangement ${index + 1}`);
+        view.addEventListener("click", () => applyDeckOrdering(deck));
+
+        item.append(order, view);
+        list.appendChild(item);
+      });
+
+      results.appendChild(list);
+
+      if (pageCount > 1) {
+        const pagination = document.createElement("div");
+        pagination.className = "results-pagination";
+
+        const previous = document.createElement("button");
+        previous.type = "button";
+        previous.textContent = "Previous";
+        previous.disabled = page === 0;
+        previous.addEventListener("click", () => renderMatches(matches, validCount, page - 1));
+
+        const position = document.createElement("span");
+        position.textContent = `Page ${page + 1} of ${pageCount}`;
+
+        const next = document.createElement("button");
+        next.type = "button";
+        next.textContent = "Next";
+        next.disabled = page === pageCount - 1;
+        next.addEventListener("click", () => renderMatches(matches, validCount, page + 1));
+
+        pagination.append(previous, position, next);
+        results.appendChild(pagination);
+      }
+    }
+
+    document.getElementById("refresh-deck").addEventListener("click", () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("deck", formatDeckString(getDeckFromInputs()));
+      // Reload even when only levels/stars changed: they are not stored in
+      // the deck string, and must return to their defaults.
+      if (url.href === window.location.href) {
+        window.location.reload();
+      } else {
+        window.location.assign(url.href);
+      }
+    });
+
+    let copyDeckCardIds;
+    document.getElementById("copy-deck").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      const deck = getDeckFromInputs();
+      button.disabled = true;
+      try {
+        if (!copyDeckCardIds) {
+          const response = await fetch("./cards.json");
+          if (!response.ok) throw new Error("Could not load card IDs. Please try again.");
+          copyDeckCardIds = new Map((await response.json()).map(card => [card.key, card.id]));
+        }
+        window.location.assign(formatCopyDeckUrl(deck, copyDeckCardIds));
+      } catch (error) {
+        document.getElementById("results").textContent = `Unable to copy deck: ${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("royaleapi-deck").addEventListener("click", () => {
+      const deckString = formatDeckString(getDeckFromInputs());
+      window.location.assign(`https://royaleapi.com/decks/stats/${deckString}`);
+    });
+
+    document.getElementById("organize").addEventListener("click", () => {
+      const deck = getDeckFromInputs();
+      console.log("Organize input:", { deck, checks: getEnabledChecks() });
+      const results = document.getElementById("results");
+
+      if (deck.some(card => !card)) {
+        results.textContent = "Select a card in all 8 slots before organizing the deck.";
+        return;
+      }
+
+      const seenCards = new Set();
+      const duplicateCards = new Set();
+      for (const card of deck) {
+        if (seenCards.has(card.name)) duplicateCards.add(card.name);
+        seenCards.add(card.name);
+      }
+
+      if (duplicateCards.size) {
+        results.textContent = `Remove duplicate cards before organizing: ${[...duplicateCards].join(", ")}.`;
+        return;
+      }
+
+      const { matches, validCount } = findValidDecks(deck, getEnabledChecks());
+      renderMatches(matches, validCount);
+    });
+  </script>
+
+</body>
+
+</html>
