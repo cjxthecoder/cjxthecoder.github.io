@@ -514,11 +514,6 @@
       padding-inline: 0.25rem;
     }
 
-    .deck-navigation-actions button:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
-
     .deck-navigation-actions button:hover {
       background: var(--surface-background);
     }
@@ -632,9 +627,8 @@
       top: 1rem;
       right: 1rem;
       z-index: 1000;
-      display: grid;
+      display: inline-flex;
       place-items: center;
-      aspect-ratio: 1;
       padding: 0.75rem;
       border: 1px solid var(--border-color);
       border-radius: 6px;
@@ -652,15 +646,14 @@
     }
 
     .theme-toggle:focus-visible {
-      outline: 3px solid rgba(79, 70, 229, 0.3);
+      outline: 3px solid var(--control-color);
       outline-offset: 2px;
     }
 
     .theme-toggle-icon {
-      width: 1rem;
-      height: 1rem;
-      flex-shrink: 0;
-      display: grid;
+      width: 1em;
+      height: 1em;
+      display: inline-flex;
       place-items: center;
     }
 
