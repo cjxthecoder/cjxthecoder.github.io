@@ -16,7 +16,8 @@
     :root {
       color-scheme: light;
       /* Maximum card width; cards shrink together on narrower screens. */
-      --slot-width: 180px;
+      --slot-width: 150px;
+      --feature-width: 240px;
       --grid-gap: 0.5rem;
       --page-background: #fafafa;
       --panel-background: #fff;
@@ -60,7 +61,7 @@
     }
 
     section {
-      width: calc(4 * var(--slot-width) + 3 * var(--grid-gap) + 220px + 4.5rem);
+      width: calc(4 * var(--slot-width) + 3 * var(--grid-gap) + var(--feature-width) + 4.5rem);
       max-width: 100%;
       box-sizing: border-box;
       margin: 0 auto 2rem;
@@ -258,9 +259,9 @@
       }
 
       .preview-stars {
-        --preview-star-size: calc(100cqw * 24 / 128);
+        --preview-star-size: calc(100cqw * 24 / 130);
         height: var(--preview-star-size);
-        gap: calc(100cqw * 2 / 128);
+        gap: calc(100cqw * 2 / 130);
       }
 
       .preview-stars img {
@@ -394,7 +395,7 @@
 
     .organizer-layout {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 220px;
+      grid-template-columns: minmax(0, 1fr) var(--feature-width);
       grid-template-areas:
         "deck checks"
         "actions checks"
@@ -670,7 +671,7 @@
       display: none;
     }
 
-    @media (max-width: 900px) {
+    @media (width < 1000px) {
       section {
         width: calc(4 * var(--slot-width) + 3 * var(--grid-gap) + 3rem);
       }
@@ -692,7 +693,7 @@
       }
 
       section {
-        padding: 1rem;
+        padding: 0.75rem;
       }
 
       .theme-toggle {
@@ -777,16 +778,17 @@
       <aside class="checks-panel" aria-labelledby="checks-heading">
         <h2 id="checks-heading">Features to check</h2>
         <label class="check-option"><input type="checkbox" data-check="elixir" checked> Elixir</label>
-        <label class="check-option"><input type="checkbox" data-check="rarity" checked> Rarity</label>
         <label class="check-option"><input type="checkbox" data-check="type" checked> Type</label>
-        <label class="check-option"><input type="checkbox" data-check="compareEvoEpic" checked> Compare Evos/Epics</label>
+        <label class="check-option"><input type="checkbox" data-check="rarity" checked> Rarity</label>
+        <label class="check-option"><input type="checkbox" data-check="compareChampionLegendary"> > Card Shape</label>
+        <label class="check-option"><input type="checkbox" data-check="level" checked> Level</label>
+        <label class="check-option"><input type="checkbox" data-check="compareChampionRare"> > Level Color</label>
+        <label class="check-option"><input type="checkbox" data-check="starLevel" checked> Maximum Star Level</label>
+        <label class="check-option"><input type="checkbox" data-check="currStarLevel"> > Current Star Level</label>
+        <label class="check-option"><input type="checkbox" data-check="compareEvoEpic"> Compare Evos/Epics</label>
         <label class="check-option"><input type="checkbox" data-check="compareHeroRare"> Compare Heroes/Rares</label>
-        <label class="check-option"><input type="checkbox" data-check="compareRareChampion"> Compare Champions/Rares</label>
         <label class="check-option"><input type="checkbox" data-check="evoHeroAvailability"> Evo/Hero Availability</label>
-        <label class="check-option"><input type="checkbox" data-check="starLevel" checked> Maximum star level</label>
-        <label class="check-option"><input type="checkbox" data-check="currStarLevel"> Current star level</label>
-        <label class="check-option"><input type="checkbox" data-check="level" checked> Current level</label>
-        <label class="check-option"><input type="checkbox" data-check="femaleCaptain"> Female captain</label>
+        <label class="check-option"><input type="checkbox" data-check="femaleCaptain"> Female Captain</label>
       </aside>
       <div class="organize-actions">
         <button type="button" id="organize">Organize</button>
@@ -1065,11 +1067,7 @@
       ];
 
       const comparisonChecks = [
-        [
-          "compareRareChampion",
-          card => card.rarity === "rare",
-          card => card.rarity === "champion"
-        ],
+
         [
           "compareEvoEpic",
           card => card.evoActive,
@@ -1079,7 +1077,17 @@
           "compareHeroRare",
           card => card.heroActive,
           card => card.rarity === "rare"
-        ]
+        ],
+        [
+          "compareChampionRare",
+          card => card.rarity === "champion",
+          card => card.rarity === "rare"
+        ],
+        [
+          "compareChampionLegendary",
+          card => card.rarity === "champion",
+          card => card.rarity === "legendary"
+        ],
       ];
 
       // Availability is based on what each card supports, not what the user
