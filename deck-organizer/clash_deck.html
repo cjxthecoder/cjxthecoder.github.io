@@ -635,13 +635,12 @@
     document.getElementById("organize").addEventListener("click", () => {
       const deck = getDeckFromInputs();
       const checks = getEnabledChecks();
-      console.log("Organize input:", { deck, checks });
+      // console.log("Organize input:", { deck, checks });
       const checkLabels = Object.fromEntries(
         [...document.querySelectorAll("[data-check]")]
           .map(input => [input.dataset.check, input.closest("label").textContent.trim()])
       );
-      console.log("Organize violations:", getDeckViolations(deck, checks)
-        .map(violation => ({ ...violation, check: checkLabels[violation.check] || violation.check })));
+      // console.log("Organize violations:", getDeckViolations(deck, checks).map(violation => ({ ...violation, check: checkLabels[violation.check] || violation.check })));
       const results = document.getElementById("results");
 
       if (deck.some(card => !card)) {
