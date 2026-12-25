@@ -811,7 +811,8 @@
   </div>
 
   <script type="module">
-    import { CardSlot } from "./card_slot.js";
+    // Keep this page and its shared catalog modules on the same release.
+    import { CardSlot } from "./card_slot.js?v=card-catalog-1";
 
     import {
       CARDS,
@@ -820,7 +821,7 @@
       formatDeckString,
       formatCopyDeckUrl,
       normalizeDeckString
-    } from "./card.js";
+    } from "./card.js?v=card-catalog-1";
 
     // ====== EASY SETTINGS ======
     const THEME_STORAGE_KEY = "deck-organizer-theme";
@@ -1344,18 +1345,12 @@
       }
     });
 
-    let copyDeckCardIds;
-    document.getElementById("copy-deck").addEventListener("click", async event => {
+    document.getElementById("copy-deck").addEventListener("click", event => {
       const button = event.currentTarget;
       const deck = getDeckFromInputs();
       button.disabled = true;
       try {
-        if (!copyDeckCardIds) {
-          const response = await fetch("./cards.json");
-          if (!response.ok) throw new Error("Could not load card IDs. Please try again.");
-          copyDeckCardIds = new Map((await response.json()).map(card => [card.key, card.id]));
-        }
-        window.location.assign(formatCopyDeckUrl(deck, copyDeckCardIds));
+        window.location.assign(formatCopyDeckUrl(deck));
       } catch (error) {
         document.getElementById("results").textContent = `Unable to copy deck: ${error.message}`;
       } finally {

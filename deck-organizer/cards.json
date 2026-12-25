@@ -1,267 +1,738 @@
 [
   {
     "key": "knight",
-    "id": 26000000
+    "id": 26000000,
+    "name": "Knight",
+    "elixir": 3,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": true,
+    "hero": true
   },
   {
     "key": "archers",
-    "id": 26000001
+    "id": 26000001,
+    "name": "Archers",
+    "elixir": 3,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false,
+    "singlegirl": true
   },
   {
     "key": "goblins",
-    "id": 26000002
+    "id": 26000002,
+    "name": "Goblins",
+    "elixir": 2,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "giant",
-    "id": 26000003
+    "id": 26000003,
+    "name": "Giant",
+    "elixir": 5,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": true
   },
   {
     "key": "pekka",
-    "id": 26000004
+    "id": 26000004,
+    "name": "P.E.K.K.A",
+    "elixir": 7,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "minions",
-    "id": 26000005
+    "id": 26000005,
+    "name": "Minions",
+    "elixir": 3,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "balloon",
-    "id": 26000006
+    "id": 26000006,
+    "name": "Balloon",
+    "elixir": 5,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "witch",
-    "id": 26000007
+    "id": 26000007,
+    "name": "Witch",
+    "elixir": 5,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false,
+    "singlegirl": true
   },
   {
     "key": "barbarians",
-    "id": 26000008
+    "id": 26000008,
+    "name": "Barbarians",
+    "elixir": 5,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "golem",
-    "id": 26000009
+    "id": 26000009,
+    "name": "Golem",
+    "elixir": 8,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "skeletons",
-    "id": 26000010
+    "id": 26000010,
+    "name": "Skeletons",
+    "elixir": 1,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "valkyrie",
-    "id": 26000011
+    "id": 26000011,
+    "name": "Valkyrie",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": true,
+    "singlegirl": true
   },
   {
     "key": "skeleton-army",
-    "id": 26000012
+    "id": 26000012,
+    "name": "Skeleton Army",
+    "elixir": 3,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "bomber",
-    "id": 26000013
+    "id": 26000013,
+    "name": "Bomber",
+    "elixir": 2,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "musketeer",
-    "id": 26000014
+    "id": 26000014,
+    "name": "Musketeer",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": true,
+    "singlegirl": true
   },
   {
     "key": "baby-dragon",
-    "id": 26000015
+    "id": 26000015,
+    "name": "Baby Dragon",
+    "elixir": 4,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "prince",
-    "id": 26000016
+    "id": 26000016,
+    "name": "Prince",
+    "elixir": 5,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "wizard",
-    "id": 26000017
+    "id": 26000017,
+    "name": "Wizard",
+    "elixir": 5,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": true
   },
   {
     "key": "mini-pekka",
-    "id": 26000018
+    "id": 26000018,
+    "name": "Mini P.E.K.K.A",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "spear-goblins",
-    "id": 26000019
+    "id": 26000019,
+    "name": "Spear Goblins",
+    "elixir": 2,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "giant-skeleton",
-    "id": 26000020
+    "id": 26000020,
+    "name": "Giant Skeleton",
+    "elixir": 6,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "hog-rider",
-    "id": 26000021
+    "id": 26000021,
+    "name": "Hog Rider",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "minion-horde",
-    "id": 26000022
+    "id": 26000022,
+    "name": "Minion Horde",
+    "elixir": 5,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "ice-wizard",
-    "id": 26000023
+    "id": 26000023,
+    "name": "Ice Wizard",
+    "elixir": 3,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "royal-giant",
-    "id": 26000024
+    "id": 26000024,
+    "name": "Royal Giant",
+    "elixir": 6,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "guards",
-    "id": 26000025
+    "id": 26000025,
+    "name": "Guards",
+    "elixir": 3,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "princess",
-    "id": 26000026
+    "id": 26000026,
+    "name": "Princess",
+    "elixir": 3,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": true,
+    "hero": false,
+    "singlegirl": true
   },
   {
     "key": "dark-prince",
-    "id": 26000027
+    "id": 26000027,
+    "name": "Dark Prince",
+    "elixir": 4,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "three-musketeers",
-    "id": 26000028
+    "id": 26000028,
+    "name": "Three Musketeers",
+    "elixir": 9,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "lava-hound",
-    "id": 26000029
+    "id": 26000029,
+    "name": "Lava Hound",
+    "elixir": 7,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "ice-spirit",
-    "id": 26000030
+    "id": 26000030,
+    "name": "Ice Spirit",
+    "elixir": 1,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "fire-spirit",
-    "id": 26000031
+    "id": 26000031,
+    "name": "Fire Spirit",
+    "elixir": 1,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "miner",
-    "id": 26000032
+    "id": 26000032,
+    "name": "Miner",
+    "elixir": 3,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "sparky",
-    "id": 26000033
+    "id": 26000033,
+    "name": "Sparky",
+    "elixir": 6,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "bowler",
-    "id": 26000034
+    "id": 26000034,
+    "name": "Bowler",
+    "elixir": 5,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "lumberjack",
-    "id": 26000035
+    "id": 26000035,
+    "name": "Lumberjack",
+    "elixir": 4,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "battle-ram",
-    "id": 26000036
+    "id": 26000036,
+    "name": "Battle Ram",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "inferno-dragon",
-    "id": 26000037
+    "id": 26000037,
+    "name": "Inferno Dragon",
+    "elixir": 4,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "ice-golem",
-    "id": 26000038
+    "id": 26000038,
+    "name": "Ice Golem",
+    "elixir": 2,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "mega-minion",
-    "id": 26000039
+    "id": 26000039,
+    "name": "Mega Minion",
+    "elixir": 3,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "dart-goblin",
-    "id": 26000040
+    "id": 26000040,
+    "name": "Dart Goblin",
+    "elixir": 3,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "goblin-gang",
-    "id": 26000041
+    "id": 26000041,
+    "name": "Goblin Gang",
+    "elixir": 3,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "electro-wizard",
-    "id": 26000042
+    "id": 26000042,
+    "name": "Electro Wizard",
+    "elixir": 4,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "elite-barbarians",
-    "id": 26000043
+    "id": 26000043,
+    "name": "Elite Barbarians",
+    "elixir": 6,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "hunter",
-    "id": 26000044
+    "id": 26000044,
+    "name": "Hunter",
+    "elixir": 4,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "executioner",
-    "id": 26000045
+    "id": 26000045,
+    "name": "Executioner",
+    "elixir": 5,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "bandit",
-    "id": 26000046
+    "id": 26000046,
+    "name": "Bandit",
+    "elixir": 3,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false,
+    "singlegirl": true
   },
   {
     "key": "royal-recruits",
-    "id": 26000047
+    "id": 26000047,
+    "name": "Royal Recruits",
+    "elixir": 7,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "night-witch",
-    "id": 26000048
+    "id": 26000048,
+    "name": "Night Witch",
+    "elixir": 4,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": false,
+    "hero": false,
+    "singlegirl": true
   },
   {
     "key": "bats",
-    "id": 26000049
+    "id": 26000049,
+    "name": "Bats",
+    "elixir": 2,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "royal-ghost",
-    "id": 26000050
+    "id": 26000050,
+    "name": "Royal Ghost",
+    "elixir": 3,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "ram-rider",
-    "id": 26000051
+    "id": 26000051,
+    "name": "Ram Rider",
+    "elixir": 5,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false,
+    "singlegirl": true
   },
   {
     "key": "zappies",
-    "id": 26000052
+    "id": 26000052,
+    "name": "Zappies",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "rascals",
-    "id": 26000053
+    "id": 26000053,
+    "name": "Rascals",
+    "elixir": 5,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "cannon-cart",
-    "id": 26000054
+    "id": 26000054,
+    "name": "Cannon Cart",
+    "elixir": 5,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "mega-knight",
-    "id": 26000055
+    "id": 26000055,
+    "name": "Mega Knight",
+    "elixir": 7,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "skeleton-barrel",
-    "id": 26000056
+    "id": 26000056,
+    "name": "Skeleton Barrel",
+    "elixir": 3,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "flying-machine",
-    "id": 26000057
+    "id": 26000057,
+    "name": "Flying Machine",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "wall-breakers",
-    "id": 26000058
+    "id": 26000058,
+    "name": "Wall Breakers",
+    "elixir": 2,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "royal-hogs",
-    "id": 26000059
+    "id": 26000059,
+    "name": "Royal Hogs",
+    "elixir": 5,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "goblin-giant",
-    "id": 26000060
+    "id": 26000060,
+    "name": "Goblin Giant",
+    "elixir": 6,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "fisherman",
-    "id": 26000061
+    "id": 26000061,
+    "name": "Fisherman",
+    "elixir": 3,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "magic-archer",
-    "id": 26000062
+    "id": 26000062,
+    "name": "Magic Archer",
+    "elixir": 4,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "electro-dragon",
-    "id": 26000063
+    "id": 26000063,
+    "name": "Electro Dragon",
+    "elixir": 5,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "firecracker",
-    "id": 26000064
+    "id": 26000064,
+    "name": "Firecracker",
+    "elixir": 3,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": true,
+    "hero": false,
+    "singlegirl": true
   },
   {
     "key": "mighty-miner",
-    "id": 26000065
+    "id": 26000065,
+    "name": "Mighty Miner",
+    "elixir": 4,
+    "rarity": "champion",
+    "type": "troop",
+    "starlevel": 0,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "super-witch",
@@ -269,15 +740,37 @@
   },
   {
     "key": "elixir-golem",
-    "id": 26000067
+    "id": 26000067,
+    "name": "Elixir Golem",
+    "elixir": 3,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "battle-healer",
-    "id": 26000068
+    "id": 26000068,
+    "name": "Battle Healer",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false,
+    "singlegirl": true
   },
   {
     "key": "skeleton-king",
-    "id": 26000069
+    "id": 26000069,
+    "name": "Skeleton King",
+    "elixir": 4,
+    "rarity": "champion",
+    "type": "troop",
+    "starlevel": 0,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "super-lava-hound",
@@ -289,7 +782,14 @@
   },
   {
     "key": "archer-queen",
-    "id": 26000072
+    "id": 26000072,
+    "name": "Archer Queen",
+    "elixir": 5,
+    "rarity": "champion",
+    "type": "troop",
+    "starlevel": 0,
+    "evo": true,
+    "hero": true
   },
   {
     "key": "santa-hog-rider",
@@ -297,7 +797,14 @@
   },
   {
     "key": "golden-knight",
-    "id": 26000074
+    "id": 26000074,
+    "name": "Golden Knight",
+    "elixir": 4,
+    "rarity": "champion",
+    "type": "troop",
+    "starlevel": 0,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "super-ice-golem",
@@ -305,7 +812,14 @@
   },
   {
     "key": "monk",
-    "id": 26000077
+    "id": 26000077,
+    "name": "Monk",
+    "elixir": 5,
+    "rarity": "champion",
+    "type": "troop",
+    "starlevel": 0,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "super-archers",
@@ -313,7 +827,14 @@
   },
   {
     "key": "skeleton-dragons",
-    "id": 26000080
+    "id": 26000080,
+    "name": "Skeleton Dragons",
+    "elixir": 4,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "terry",
@@ -325,15 +846,36 @@
   },
   {
     "key": "mother-witch",
-    "id": 26000083
+    "id": 26000083,
+    "name": "Mother Witch",
+    "elixir": 4,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 3,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "electro-spirit",
-    "id": 26000084
+    "id": 26000084,
+    "name": "Electro Spirit",
+    "elixir": 1,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "electro-giant",
-    "id": 26000085
+    "id": 26000085,
+    "name": "Electro Giant",
+    "elixir": 7,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "raging-prince",
@@ -341,11 +883,25 @@
   },
   {
     "key": "phoenix",
-    "id": 26000087
+    "id": 26000087,
+    "name": "Phoenix",
+    "elixir": 4,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "little-prince",
-    "id": 26000093
+    "id": 26000093,
+    "name": "Little Prince",
+    "elixir": 3,
+    "rarity": "champion",
+    "type": "troop",
+    "starlevel": 0,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "wizard-trio",
@@ -353,15 +909,36 @@
   },
   {
     "key": "goblin-demolisher",
-    "id": 26000095
+    "id": 26000095,
+    "name": "Goblin Demolisher",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "goblin-machine",
-    "id": 26000096
+    "id": 26000096,
+    "name": "Goblin Machine",
+    "elixir": 5,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "suspicious-bush",
-    "id": 26000097
+    "id": 26000097,
+    "name": "Suspicious Bush",
+    "elixir": 2,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "super-knight",
@@ -369,83 +946,226 @@
   },
   {
     "key": "goblinstein",
-    "id": 26000099
+    "id": 26000099,
+    "name": "Goblinstein",
+    "elixir": 5,
+    "rarity": "champion",
+    "type": "troop",
+    "starlevel": 0,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "rune-giant",
-    "id": 26000101
+    "id": 26000101,
+    "name": "Rune Giant",
+    "elixir": 4,
+    "rarity": "epic",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false,
+    "singlegirl": true
   },
   {
     "key": "berserker",
-    "id": 26000102
+    "id": 26000102,
+    "name": "Berserker",
+    "elixir": 2,
+    "rarity": "common",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": true,
+    "singlegirl": true
   },
   {
     "key": "boss-bandit",
-    "id": 26000103
+    "id": 26000103,
+    "name": "Boss Bandit",
+    "elixir": 6,
+    "rarity": "champion",
+    "type": "troop",
+    "starlevel": 0,
+    "evo": false,
+    "hero": true,
+    "singlegirl": true
   },
   {
     "key": "ronin",
-    "id": 26000106
+    "id": 26000106,
+    "name": "Ronin",
+    "elixir": 5,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "minion-giant",
-    "id": 26000107
+    "id": 26000107,
+    "name": "Minion Giant",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "barbarian-king",
-    "id": 26000108
+    "id": 26000108,
+    "name": "Barbarian King",
+    "elixir": 7,
+    "rarity": "champion",
+    "type": "troop",
+    "starlevel": 0,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "cannon",
-    "id": 27000000
+    "id": 27000000,
+    "name": "Cannon",
+    "elixir": 3,
+    "rarity": "common",
+    "type": "building",
+    "starlevel": 3,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "goblin-hut",
-    "id": 27000001
+    "id": 27000001,
+    "name": "Goblin Hut",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "building",
+    "starlevel": 3,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "mortar",
-    "id": 27000002
+    "id": 27000002,
+    "name": "Mortar",
+    "elixir": 4,
+    "rarity": "common",
+    "type": "building",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "inferno-tower",
-    "id": 27000003
+    "id": 27000003,
+    "name": "Inferno Tower",
+    "elixir": 5,
+    "rarity": "rare",
+    "type": "building",
+    "starlevel": 2,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "bomb-tower",
-    "id": 27000004
+    "id": 27000004,
+    "name": "Bomb Tower",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "building",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "barbarian-hut",
-    "id": 27000005
+    "id": 27000005,
+    "name": "Barbarian Hut",
+    "elixir": 6,
+    "rarity": "rare",
+    "type": "building",
+    "starlevel": 2,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "tesla",
-    "id": 27000006
+    "id": 27000006,
+    "name": "Tesla",
+    "elixir": 4,
+    "rarity": "common",
+    "type": "building",
+    "starlevel": 2,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "elixir-collector",
-    "id": 27000007
+    "id": 27000007,
+    "name": "Elixir Collector",
+    "elixir": 6,
+    "rarity": "rare",
+    "type": "building",
+    "starlevel": 2,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "x-bow",
-    "id": 27000008
+    "id": 27000008,
+    "name": "X-Bow",
+    "elixir": 6,
+    "rarity": "epic",
+    "type": "building",
+    "starlevel": 3,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "tombstone",
-    "id": 27000009
+    "id": 27000009,
+    "name": "Tombstone",
+    "elixir": 3,
+    "rarity": "rare",
+    "type": "building",
+    "starlevel": 2,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "furnace",
-    "id": 27000010
+    "id": 27000010,
+    "name": "Furnace",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "goblin-cage",
-    "id": 27000012
+    "id": 27000012,
+    "name": "Goblin Cage",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "building",
+    "starlevel": 3,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "goblin-drill",
-    "id": 27000013
+    "id": 27000013,
+    "name": "Goblin Drill",
+    "elixir": 4,
+    "rarity": "epic",
+    "type": "building",
+    "starlevel": 1,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "party-hut",
@@ -457,79 +1177,213 @@
   },
   {
     "key": "fireball",
-    "id": 28000000
+    "id": 28000000,
+    "name": "Fireball",
+    "elixir": 4,
+    "rarity": "rare",
+    "type": "spell",
+    "starlevel": 2,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "arrows",
-    "id": 28000001
+    "id": 28000001,
+    "name": "Arrows",
+    "elixir": 3,
+    "rarity": "common",
+    "type": "spell",
+    "starlevel": 3,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "rage",
-    "id": 28000002
+    "id": 28000002,
+    "name": "Rage",
+    "elixir": 2,
+    "rarity": "epic",
+    "type": "spell",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "rocket",
-    "id": 28000003
+    "id": 28000003,
+    "name": "Rocket",
+    "elixir": 6,
+    "rarity": "rare",
+    "type": "spell",
+    "starlevel": 3,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "goblin-barrel",
-    "id": 28000004
+    "id": 28000004,
+    "name": "Goblin Barrel",
+    "elixir": 3,
+    "rarity": "epic",
+    "type": "spell",
+    "starlevel": 3,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "freeze",
-    "id": 28000005
+    "id": 28000005,
+    "name": "Freeze",
+    "elixir": 4,
+    "rarity": "epic",
+    "type": "spell",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "mirror",
-    "id": 28000006
+    "id": 28000006,
+    "name": "Mirror",
+    "elixir": 0,
+    "rarity": "epic",
+    "type": "spell",
+    "starlevel": 3,
+    "evo": true,
+    "hero": false,
+    "mirror": true
   },
   {
     "key": "lightning",
-    "id": 28000007
+    "id": 28000007,
+    "name": "Lightning",
+    "elixir": 6,
+    "rarity": "epic",
+    "type": "spell",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "zap",
-    "id": 28000008
+    "id": 28000008,
+    "name": "Zap",
+    "elixir": 2,
+    "rarity": "common",
+    "type": "spell",
+    "starlevel": 1,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "poison",
-    "id": 28000009
+    "id": 28000009,
+    "name": "Poison",
+    "elixir": 4,
+    "rarity": "epic",
+    "type": "spell",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "graveyard",
-    "id": 28000010
+    "id": 28000010,
+    "name": "Graveyard",
+    "elixir": 5,
+    "rarity": "legendary",
+    "type": "spell",
+    "starlevel": 3,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "the-log",
-    "id": 28000011
+    "id": 28000011,
+    "name": "The Log",
+    "elixir": 2,
+    "rarity": "legendary",
+    "type": "spell",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "tornado",
-    "id": 28000012
+    "id": 28000012,
+    "name": "Tornado",
+    "elixir": 3,
+    "rarity": "epic",
+    "type": "spell",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "clone",
-    "id": 28000013
+    "id": 28000013,
+    "name": "Clone",
+    "elixir": 3,
+    "rarity": "epic",
+    "type": "spell",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "earthquake",
-    "id": 28000014
+    "id": 28000014,
+    "name": "Earthquake",
+    "elixir": 3,
+    "rarity": "rare",
+    "type": "spell",
+    "starlevel": 3,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "barbarian-barrel",
-    "id": 28000015
+    "id": 28000015,
+    "name": "Barbarian Barrel",
+    "elixir": 2,
+    "rarity": "epic",
+    "type": "spell",
+    "starlevel": 2,
+    "evo": false,
+    "hero": true
   },
   {
     "key": "heal-spirit",
-    "id": 28000016
+    "id": 28000016,
+    "name": "Heal Spirit",
+    "elixir": 1,
+    "rarity": "rare",
+    "type": "troop",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "giant-snowball",
-    "id": 28000017
+    "id": 28000017,
+    "name": "Giant Snowball",
+    "elixir": 2,
+    "rarity": "common",
+    "type": "spell",
+    "starlevel": 1,
+    "evo": true,
+    "hero": false
   },
   {
     "key": "royal-delivery",
-    "id": 28000018
+    "id": 28000018,
+    "name": "Royal Delivery",
+    "elixir": 3,
+    "rarity": "common",
+    "type": "spell",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "party-rocket",
@@ -541,18 +1395,47 @@
   },
   {
     "key": "void",
-    "id": 28000023
+    "id": 28000023,
+    "name": "Void",
+    "elixir": 3,
+    "rarity": "epic",
+    "type": "spell",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "goblin-curse",
-    "id": 28000024
+    "id": 28000024,
+    "name": "Goblin Curse",
+    "elixir": 2,
+    "rarity": "epic",
+    "type": "spell",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   },
   {
     "key": "spirit-empress",
-    "id": 28000025
+    "id": 28000025,
+    "name": "Spirit Empress",
+    "elixir": 6,
+    "rarity": "legendary",
+    "type": "troop",
+    "starlevel": 0,
+    "evo": false,
+    "hero": false,
+    "singlegirl": true
   },
   {
     "key": "vines",
-    "id": 28000026
+    "id": 28000026,
+    "name": "Vines",
+    "elixir": 3,
+    "rarity": "epic",
+    "type": "spell",
+    "starlevel": 1,
+    "evo": false,
+    "hero": false
   }
 ]

@@ -3,7 +3,7 @@ import {
   RARITY_COLORS,
   RARITY_MIN_LEVELS,
   getCardImagePath
-} from "./card.js";
+} from "./card.js?v=card-catalog-1";
 
 import { hexToRgba } from "./utils.js";
 
@@ -24,15 +24,15 @@ export class CardSlot {
     this.previewElixir = this.element.querySelector(".preview-elixir-count");
     this.previewLevel = this.element.querySelector(".preview-level");
     this.previewStars = this.element.querySelector(".preview-stars");
-    this.select = this.dialog.querySelector("select");
+    this.select = this.dialog.querySelector(`#card-select-${this.index}`);
     this.stars = this.element.querySelector(".stars");
     this.starOptions = this.element.querySelector(".star-options");
     this.special = this.element.querySelector(".special");
     this.specialLabel = this.element.querySelector(".special-label");
     this.specialOptions = this.element.querySelector(".special-options");
     this.level = this.element.querySelector(".level");
-    this.levelLabel = this.element.querySelector(".level-label");
 
+    this.updateLevelOptions(null, 11);
     this.bindEvents();
     this.updatePreview();
   }
@@ -78,8 +78,8 @@ export class CardSlot {
             </select>
           </div>
           <div class="row">
-            <label class="level-label" for="card-level-${this.index}">Level (1–16)</label>
-            <input id="card-level-${this.index}" type="number" class="level" min="1" max="16" value="11">
+            <label for="card-level-${this.index}">Level</label>
+            <select id="card-level-${this.index}" class="level"></select>
           </div>
           <div class="row stars">
             <label>Stars</label>
@@ -110,15 +110,13 @@ export class CardSlot {
       if (card) this.updateImage(card);
       this.onChange(this);
     });
-    this.level.addEventListener("change", () => this.clampLevel());
-    this.level.addEventListener("input", () => this.updatePreview());
+    this.level.addEventListener("change", () => this.updatePreview());
   }
 
   updatePreview() {
     const card = this.getDeckCard();
     this.previewElixir.textContent = card ? (card.mirror ? "+1" : card.elixir) : "?";
-    const minLevel = Number(this.level.min) || 1;
-    const level = Math.min(16, Math.max(minLevel, parseInt(this.level.value) || minLevel));
+    const level = this.level.value;
     this.previewLevel.textContent = `Level ${level}`;
     this.previewPlaceholder.hidden = Boolean(card);
     this.previewImg.hidden = !card;
@@ -282,23 +280,19 @@ export class CardSlot {
     if (card) this.updateImage(card);
   }
 
-  updateLevelMinimum(minLevel) {
-    this.level.min = minLevel;
-    this.levelLabel.textContent = `Level (${minLevel}–16)`;
-    this.clampLevel();
-  }
-
-  clampLevel() {
-    const minLevel = parseInt(this.level.min) || 1;
-    this.level.value = Math.min(
-      16,
-      Math.max(minLevel, parseInt(this.level.value) || minLevel)
-    );
-    this.updatePreview();
+  updateLevelOptions(card, preferredLevel = this.level.value) {
+    const firstLevel = RARITY_MIN_LEVELS[card?.rarity] ?? 1;
+    const levels = Array.from({ length: 17 - firstLevel }, (_, index) => firstLevel + index);
+    const selectedLevel = levels.includes(Number(preferredLevel))
+      ? Number(preferredLevel) : firstLevel;
+    this.level.innerHTML = levels.map(level =>
+      `<option value="${level}"${level === selectedLevel ? " selected" : ""}>${level}</option>`
+    ).join("");
   }
 
   syncFromSelection() {
     const card = CARDS[this.select.value];
+    this.updateLevelOptions(card, card ? this.level.value : 11);
 
     if (!card) {
       this.element.style.setProperty("--rarity", "var(--text-color)");
@@ -307,15 +301,12 @@ export class CardSlot {
       this.starOptions.replaceChildren();
       this.stars.classList.remove("show");
       this.updateSpecialOptions(null);
-      this.level.value = 11;
-      this.updateLevelMinimum(1);
     } else {
       const rarityColor = RARITY_COLORS[card.rarity] || "var(--text-color)";
       this.element.style.setProperty("--rarity", rarityColor);
       this.element.style.setProperty("--slot-background", hexToRgba(rarityColor, 0.1));
       this.updateStarOptions(card.starlevel);
       this.updateSpecialOptions(card);
-      this.updateLevelMinimum(RARITY_MIN_LEVELS[card.rarity] || 1);
       this.updateImage(card);
     }
 
