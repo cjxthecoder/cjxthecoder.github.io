@@ -293,8 +293,7 @@
       box-sizing: border-box;
     }
 
-    select,
-    input[type="number"] {
+    select {
       width: 100%;
       box-sizing: border-box;
       padding: 0.25rem;
@@ -657,8 +656,8 @@
     }
 
     .theme-toggle-icon {
-      width: 16px;
-      height: 16px;
+      width: 1rem;
+      height: 1rem;
       display: grid;
       place-items: center;
     }
@@ -1032,16 +1031,28 @@
         !matchesFirst(d) && !matchesSecond(d);
     }
 
-    function checkDeck(deck, checks) {
+    function checkDeck(deck, checks, violations = null) {
       if (deck.length !== 8) {
         throw new Error("Deck must have exactly 8 cards");
       }
 
+      // The search still exits on its first failure. Only the current-deck
+      // debug pass supplies an array and collects every failed rule.
+      function report(check, message, indices) {
+        violations.push({
+          check,
+          message,
+          slots: indices.map(index => index + 1),
+          cards: indices.map(index => formatCard(deck[index]))
+        });
+      }
+
       // Champion options only exist in displayed slots 2 and 3.
-      if (deck.some((card, index) =>
-        card.rarity === "champion" && index !== 1 && index !== 2
-      )) {
-        return false;
+      for (let index = 0; index < deck.length; index++) {
+        if (deck[index].rarity === "champion" && index !== 1 && index !== 2) {
+          if (!violations) return false;
+          report("Placement", "Champions must occupy slot 2 or 3.", [index]);
+        }
       }
 
       const attributeChecks = [
@@ -1086,7 +1097,10 @@
             if (checks[checkName] && hasDiagonalConflict(
               deck[i], deck[diagonal], deck[adjacentA], deck[adjacentB], getValue
             )) {
-              return false;
+              if (!violations) return false;
+              report(checkName,
+                `Diagonal slots ${i + 1} and ${diagonal + 1} share ${checkName}=${getValue(deck[i])}; neither adjacent slot ${adjacentA + 1} nor ${adjacentB + 1} matches.`,
+                [i, diagonal, adjacentA, adjacentB]);
             }
           }
 
@@ -1095,17 +1109,24 @@
               deck[i], deck[diagonal], deck[adjacentA], deck[adjacentB],
               matchesFirst, matchesSecond
             )) {
-              return false;
+              if (!violations) return false;
+              report(checkName,
+                `Diagonal slots ${i + 1} and ${diagonal + 1} form the compared pair; neither adjacent slot ${adjacentA + 1} nor ${adjacentB + 1} belongs to either group.`,
+                [i, diagonal, adjacentA, adjacentB]);
             }
           }
 
           if (checks.evoHeroAvailability) {
-            for (const getAvailability of evoHeroAvailabilityChecks) {
+            for (const [availabilityIndex, getAvailability] of evoHeroAvailabilityChecks.entries()) {
               if (hasDiagonalConflict(
                 deck[i], deck[diagonal], deck[adjacentA], deck[adjacentB],
                 getAvailability
               )) {
-                return false;
+                if (!violations) return false;
+                const availability = ["evolution", "hero", "evolution-or-hero"][availabilityIndex];
+                report("evoHeroAvailability",
+                  `Diagonal slots ${i + 1} and ${diagonal + 1} share ${availability} availability=${Boolean(getAvailability(deck[i]))}; adjacent slots ${adjacentA + 1} and ${adjacentB + 1} differ.`,
+                  [i, diagonal, adjacentA, adjacentB]);
               }
             }
           }
@@ -1123,8 +1144,14 @@
       // Active Evos and Heroes always enforce their placement rules. If the
       // user selected none, these checks do not restrict the ordering.
       for (let i = 0; i < deck.length; i++) {
-        if (deck[i].evoActive && !allowedEvoSlots.has(i)) return false;
-        if (deck[i].heroActive && !HERO_SLOTS.has(i)) return false;
+        if (deck[i].evoActive && !allowedEvoSlots.has(i)) {
+          if (!violations) return false;
+          report("Placement", `Active evolutions must occupy slots ${evolvedChampionLayout ? "2 or 3" : "1 or 3"}.`, [i]);
+        }
+        if (deck[i].heroActive && !HERO_SLOTS.has(i)) {
+          if (!violations) return false;
+          report("Placement", "Active heroes must occupy slot 2 or 3.", [i]);
+        }
       }
 
       if (checks.femaleCaptain &&
@@ -1133,10 +1160,36 @@
         !deck[3].singlegirl &&
         !deck[4].singlegirl &&
         !deck[7].singlegirl) {
-        return false;
+        if (!violations) return false;
+        report("femaleCaptain", "At least one eligible female captain must occupy a corner (slot 1, 4, 5, or 8).",
+          deck.flatMap((card, index) => card.singlegirl ? [index] : []));
       }
 
-      return true;
+      return !violations || violations.length === 0;
+    }
+
+    function getDeckViolations(deck, checks) {
+      const violations = [];
+      const missing = deck.flatMap((card, index) => card ? [] : [index + 1]);
+      if (missing.length) {
+        violations.push({ check: "Deck input", message: "Select all 8 cards before evaluating arrangement checks.", slots: missing, cards: [] });
+      }
+
+      const cardSlots = new Map();
+      deck.forEach((card, index) => {
+        if (!card) return;
+        if (!cardSlots.has(card.name)) cardSlots.set(card.name, []);
+        cardSlots.get(card.name).push(index + 1);
+      });
+      for (const [name, slots] of cardSlots) {
+        if (slots.length > 1) violations.push({ check: "Deck input", message: `Duplicate card: ${name}.`, slots, cards: [name] });
+      }
+
+      if (!missing.length) checkDeck(deck, checks, violations);
+      // getEnabledChecks preserves the checkbox order in the page. Mandatory
+      // input/placement failures appear first; selected checks follow that order.
+      const order = Object.keys(checks);
+      return violations.sort((a, b) => order.indexOf(a.check) - order.indexOf(b.check));
     }
 
     function findValidDecks(cards, checks) {
@@ -1315,7 +1368,14 @@
 
     document.getElementById("organize").addEventListener("click", () => {
       const deck = getDeckFromInputs();
-      console.log("Organize input:", { deck, checks: getEnabledChecks() });
+      const checks = getEnabledChecks();
+      console.log("Organize input:", { deck, checks });
+      const checkLabels = Object.fromEntries(
+        [...document.querySelectorAll("[data-check]")]
+          .map(input => [input.dataset.check, input.closest("label").textContent.trim()])
+      );
+      console.log("Organize violations:", getDeckViolations(deck, checks)
+        .map(violation => ({ ...violation, check: checkLabels[violation.check] || violation.check })));
       const results = document.getElementById("results");
 
       if (deck.some(card => !card)) {
@@ -1335,7 +1395,7 @@
         return;
       }
 
-      const { matches, validCount } = findValidDecks(deck, getEnabledChecks());
+      const { matches, validCount } = findValidDecks(deck, checks);
       renderMatches(matches, validCount);
     });
   </script>
