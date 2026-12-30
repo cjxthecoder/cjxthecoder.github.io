@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Clash Royale Deck Organizer</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=result-scroll-1">
 </head>
 
 <body>
@@ -41,6 +41,7 @@
         <div class="summary">Average elixir: <strong id="avg">–</strong></div>
       </div>
 
+      <div class="checks-area">
       <aside class="checks-panel" aria-labelledby="checks-heading">
         <h2 id="checks-heading">Features to check</h2>
         <label class="check-option"><input type="checkbox" data-check="elixir" checked> Elixir</label>
@@ -56,23 +57,44 @@
         <label class="check-option"><input type="checkbox" data-check="compareHeroRare"> Compare Heroes/Rares</label>
         <label class="check-option"><input type="checkbox" data-check="femaleCaptain"> Female Captain</label>
       </aside>
-      <div class="organize-actions">
-        <button type="button" id="organize">Organize</button>
-        <div class="deck-navigation-actions">
-          <button type="button" id="refresh-deck">
-            Refresh <span class="button-icon refresh-icon" aria-hidden="true"></span>
+        <div class="deck-navigation-actions" role="group" aria-label="Deck actions">
+          <button type="button" id="clear-deck" aria-label="Clear deck" title="Clear deck" aria-haspopup="dialog" aria-controls="clear-deck-dialog">
+            <span class="button-icon delete-icon" aria-hidden="true"></span>
           </button>
-          <button type="button" id="copy-deck">
-            Copy Deck <span class="button-icon copy-icon" aria-hidden="true"></span>
+          <button type="button" id="refresh-deck" aria-label="Refresh" title="Refresh">
+            <span class="button-icon refresh-icon" aria-hidden="true"></span>
           </button>
-          <button type="button" id="royaleapi-deck">
-            RoyaleAPI <span class="button-icon external-link-icon" aria-hidden="true"></span>
+          <button type="button" id="copy-deck" aria-label="Copy Deck" title="Copy Deck">
+            <span class="button-icon copy-icon" aria-hidden="true"></span>
+          </button>
+          <button type="button" id="royaleapi-deck" aria-label="RoyaleAPI" title="RoyaleAPI">
+            <span class="button-icon external-link-icon" aria-hidden="true"></span>
           </button>
         </div>
+      </div>
+      <div class="organize-actions">
+        <button type="button" id="organize">Organize</button>
       </div>
       <div class="results" id="results" aria-live="polite"></div>
     </div>
   </section>
+
+  <dialog class="slot-editor" id="clear-deck-dialog" aria-labelledby="clear-deck-title" aria-describedby="clear-deck-description">
+    <div class="editor-heading">
+      <h2 id="clear-deck-title">Reset deck?</h2>
+      <button type="button" class="close-editor" aria-label="Close reset confirmation" autofocus>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <p id="clear-deck-description">Restore the default eight cards at level 11 with no stars? Your current deck edits will be lost.</p>
+    <div class="confirmation-actions">
+      <button type="button" id="cancel-clear-deck">Cancel</button>
+      <button type="button" id="confirm-clear-deck">Reset deck</button>
+    </div>
+  </dialog>
 
   <div align="center">
     <p>
@@ -80,7 +102,7 @@
         href="https://www.linkedin.com/in/daniel-cheng-71b475279">LinkedIn</a>
     </p>
   </div>
-  <script type="module" src="organizer.js"></script>
+  <script type="module" src="organizer.js?v=result-scroll-1"></script>
 
 </body>
 
